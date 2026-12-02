@@ -1,0 +1,12 @@
+# Codex evidence pack
+
+This folder is the factual evidence pack for the Build with Codex challenge. Keep original artifacts or links where appropriate and record dates, repository commit references, and context. Redact secrets and personal data before adding evidence.
+
+## Contents
+
+- `codex-usage-log.md` — contemporaneous task/activity records.
+- `model-usage.md` — actual model and reasoning effort, captured from the interface or session information.
+- `lifecycle-summary.md` — status and evidence pointers for all eight stages.
+- `screenshots/` — selected screenshots with captions and dates.
+
+Templates are intentionally blank where history is not yet known. Do not infer or invent past usage, model names, reasoning effort, test outcomes, or deployment status. Preserve originals where useful; note redactions.

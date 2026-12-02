@@ -1,0 +1,42 @@
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+secrets.json
+*.user
+*.suo
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# .NET build output and IDE state
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.userosscache
+*.sln.docstates
+
+# Test and coverage output
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Local databases and logs
+*.mdf
+*.ldf
+*.db
+*.sqlite*
+*.log
+
+# OS/editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swn
