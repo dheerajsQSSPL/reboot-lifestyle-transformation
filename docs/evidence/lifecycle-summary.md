@@ -6,8 +6,8 @@ Update this summary with links to dated evidence as each stage progresses. “Pe
 |---|---|---|
 | Understand | First-pass problem, users, scope, requirements, acceptance criteria, and safety documented; user validation pending | [Stage record](../lifecycle/01-understand/README.md) |
 | Plan | Initial constraints captured; detailed plan pending | [Stage record](../lifecycle/02-plan/README.md) |
-| Build | Pending | [Stage record](../lifecycle/03-build/README.md) |
-| Test | Pending | [Stage record](../lifecycle/04-test/README.md) |
+| Build | In progress; .NET 10 backend foundation implemented; product workflows pending | [Stage record](../lifecycle/03-build/README.md) |
+| Test | In progress; 3 backend smoke/integration checks passing; feature coverage pending | [Stage record](../lifecycle/04-test/README.md) |
 | Review | Pending | [Stage record](../lifecycle/05-review/README.md) |
 | Document | In progress; initialization documentation exists | [Stage record](../lifecycle/06-document/README.md) |
 | Ship | Pending | [Stage record](../lifecycle/07-ship/README.md) |

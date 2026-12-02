@@ -4,7 +4,7 @@
 
 REBOOT is an individually developed, 30-day lifestyle transformation platform for the Build with Codex One-Month Challenge. It is intended to help young adults and working professionals build sustainable habits across digital wellbeing, nutrition awareness, physical fitness, sleep, mental wellbeing, and metabolic health awareness. The MVP is time-boxed; prefer a small, demonstrable, safe vertical slice over broad feature coverage.
 
-This repository is in documentation and product-scoping work; the Understand stage has a first-pass brief and MVP definition. Do not assume application code, infrastructure, tests, migrations, deployments, or historical Codex activity exist until they are actually present and verified.
+The Understand stage has a first-pass brief and MVP definition. The Day 2 backend foundation is under `backend/`; do not assume unimplemented product features, database connectivity, migrations, deployments, or historical Codex activity exist until they are actually present and verified.
 
 ## Locked technology stack
 
@@ -56,26 +56,23 @@ The structure should grow only as implementation needs arise. A reasonable targe
 .
 ├── AGENTS.md
 ├── README.md
-├── .env.example
-├── docs/
-│   ├── api/
-│   ├── architecture/decisions/
-│   ├── evidence/screenshots/
-│   ├── lifecycle/01-understand/ ... 08-automate/
-│   └── research/
-├── src/
-│   ├── frontend/
-│   └── backend/
-│       ├── Reboot.Api/
-│       ├── Reboot.Application/
-│       ├── Reboot.Domain/
-│       └── Reboot.Infrastructure/
-└── tests/
-    ├── Reboot.UnitTests/
-    └── Reboot.IntegrationTests/
+├── backend/
+│   ├── REBOOT.sln
+│   ├── src/
+│   │   ├── REBOOT.Api/
+│   │   ├── REBOOT.Application/
+│   │   ├── REBOOT.Domain/
+│   │   └── REBOOT.Infrastructure/
+│   └── tests/REBOOT.Tests/
+└── docs/
+    ├── api/
+    ├── architecture/decisions/
+    ├── evidence/screenshots/
+    ├── lifecycle/01-understand/ ... 08-automate/
+    └── research/
 ```
 
-This is a target, not a command to create empty projects. Establish projects only when implementation begins and adjust names only with a documented reason.
+This reflects the current project naming and location. Add projects or modules only when implementation needs them; keep the documented Clean Architecture dependency direction.
 
 ## Dependency injection
 

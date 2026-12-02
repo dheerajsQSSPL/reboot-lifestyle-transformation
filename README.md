@@ -4,17 +4,35 @@ REBOOT is a planned 30-day lifestyle transformation platform focused on sustaina
 
 ## Current status
 
-This repository is in **project initialization**. It contains project guidance and documentation scaffolding only. No application, API, database schema, automated test suite, CI workflow, or deployment has been implemented yet.
+The Day 2 backend foundation is implemented under `backend/`: four .NET 10 projects, SQL Server EF Core registration, a development Swagger UI, a health endpoint, and xUnit integration smoke tests. Lifestyle features, authentication, entities, migrations, frontend, CI, and deployment are not implemented. Database connectivity has not been verified.
 
-The project has a 12-day completion window, so the MVP will prioritize one working, safe, demonstrable user journey and essential quality checks over optional features.
+The project is time-boxed, so prioritize one working, safe, demonstrable user journey and essential quality checks over optional features.
 
 ## Planned stack
 
 React, JavaScript/JSX, Vite, Tailwind CSS; ASP.NET Core Web API on .NET 10 and C#; Clean Architecture in a modular monolith; SQL Server and EF Core; JWT authentication; one configurable LLM behind an abstraction; xUnit and ASP.NET Core integration tests; GitHub Actions; hosted frontend/backend with secure database configuration.
 
-## Setup
+## Backend setup
 
-There is no runnable application yet. Setup instructions will be added with the first implementation. Do not copy real credentials into `.env.example`; use environment-specific secret storage for local and deployed environments.
+Prerequisites: .NET 10 SDK. A SQL Server instance is not needed for the health endpoint or integration smoke tests; no database connection is made by those checks.
+
+From the repository root:
+
+```powershell
+dotnet restore backend/REBOOT.sln
+dotnet build backend/REBOOT.sln
+dotnet test backend/REBOOT.sln
+```
+
+The root `global.json` selects Microsoft Testing Platform for `dotnet test` with the .NET 10 SDK. For local database work, replace the development placeholder through user-secrets (the value stays outside the repository):
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:Reboot" "<your SQL Server connection string>" --project backend/src/REBOOT.Api/REBOOT.Api.csproj
+```
+
+Run the API with `dotnet run --project backend/src/REBOOT.Api/REBOOT.Api.csproj`. In Development, Swagger UI is at `/swagger` and the health endpoint is `GET /api/health`. The health endpoint reports API process health only; it does not check SQL Server. Swagger UI is disabled outside Development.
+
+For production, provide `ConnectionStrings__Reboot` and the allowed frontend origin(s) using the hosting provider's secure configuration. `appsettings.Production.json` has an empty CORS allowlist by default. Never put actual credentials in committed settings or `.env.example`.
 
 ## Documentation
 
