@@ -3,10 +3,13 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
@@ -28,27 +31,27 @@ public sealed class CoachTests
     {
         using var factory = new CoachApiFactory();
         using var anonymous = factory.CreateSecureClient();
-        using var denied = await anonymous.GetAsync("/api/coach/status");
+        using var denied = await anonymous.GetAsync("/api/coach/status", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
 
         using var client = factory.CreateSecureClient();
-        var identity = await RegisterAsync(client);
-        using var statusResponse = await client.GetAsync("/api/coach/status");
-        var status = await statusResponse.Content.ReadFromJsonAsync<CoachStatusResponse>();
+        var identity = await RegisterAsync(client, TestContext.Current.CancellationToken);
+        using var statusResponse = await client.GetAsync("/api/coach/status", TestContext.Current.CancellationToken);
+        var status = await statusResponse.Content.ReadFromJsonAsync<CoachStatusResponse>(TestContext.Current.CancellationToken);
         Assert.Equal("Test provider", status!.Provider);
         Assert.True(status.IsConfigured);
         Assert.False(status.ConsentGranted);
 
-        using var chatResponse = await client.PostAsJsonAsync("/api/coach/chat", new { message = "How can I build a sleep routine?" });
-        var chat = await chatResponse.Content.ReadFromJsonAsync<CoachReplyResponse>();
+        using var chatResponse = await client.PostAsJsonAsync("/api/coach/chat", new { message = "How can I build a sleep routine?" }, TestContext.Current.CancellationToken);
+        var chat = await chatResponse.Content.ReadFromJsonAsync<CoachReplyResponse>(TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, chatResponse.StatusCode);
         Assert.Equal("deterministic", chat!.Source);
         Assert.False(chat.ContextSharedWithProvider);
         Assert.Contains("haven’t sent", chat.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(0, factory.Provider.CallCount);
 
-        using var suggestionsResponse = await client.GetAsync("/api/coach/daily-suggestions");
-        var suggestions = await suggestionsResponse.Content.ReadFromJsonAsync<CoachReplyResponse>();
+        using var suggestionsResponse = await client.GetAsync("/api/coach/daily-suggestions", TestContext.Current.CancellationToken);
+        var suggestions = await suggestionsResponse.Content.ReadFromJsonAsync<CoachReplyResponse>(TestContext.Current.CancellationToken);
         Assert.Equal("deterministic", suggestions!.Source);
         Assert.Equal(0, factory.Provider.CallCount);
         Assert.DoesNotContain(identity.Email, factory.Provider.LastInput ?? string.Empty, StringComparison.OrdinalIgnoreCase);
@@ -59,23 +62,23 @@ public sealed class CoachTests
     {
         using var factory = new CoachApiFactory();
         using var client = factory.CreateSecureClient();
-        var identity = await RegisterAsync(client);
-        using var assessmentResponse = await client.PostAsJsonAsync("/api/assessments", ValidAssessment());
+        var identity = await RegisterAsync(client, TestContext.Current.CancellationToken);
+        using var assessmentResponse = await client.PostAsJsonAsync("/api/assessments", ValidAssessment(), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Created, assessmentResponse.StatusCode);
-        using var challengeResponse = await client.PostAsync("/api/challenges/start", null);
+        using var challengeResponse = await client.PostAsync("/api/challenges/start", null, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Created, challengeResponse.StatusCode);
-        using var trackingResponse = await client.PatchAsJsonAsync("/api/tracking/today", new { sleepDurationMinutes = 420 });
+        using var trackingResponse = await client.PatchAsJsonAsync("/api/tracking/today", new { sleepDurationMinutes = 420 }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, trackingResponse.StatusCode);
 
-        using var consentResponse = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = true });
-        var consent = await consentResponse.Content.ReadFromJsonAsync<CoachConsentResponse>();
+        using var consentResponse = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = true }, TestContext.Current.CancellationToken);
+        var consent = await consentResponse.Content.ReadFromJsonAsync<CoachConsentResponse>(TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, consentResponse.StatusCode);
         Assert.True(consent!.IsGranted);
         Assert.Equal("v1", consent.PolicyVersion);
         Assert.NotNull(consent.UpdatedAt);
 
-        using var chatResponse = await client.PostAsJsonAsync("/api/coach/chat", new { message = "How can I make my sleep routine steadier?" });
-        var chat = await chatResponse.Content.ReadFromJsonAsync<CoachReplyResponse>();
+        using var chatResponse = await client.PostAsJsonAsync("/api/coach/chat", new { message = "How can I make my sleep routine steadier?" }, TestContext.Current.CancellationToken);
+        var chat = await chatResponse.Content.ReadFromJsonAsync<CoachReplyResponse>(TestContext.Current.CancellationToken);
         Assert.Equal("ai", chat!.Source);
         Assert.True(chat.ContextSharedWithProvider);
         Assert.Equal(1, factory.Provider.CallCount);
@@ -89,11 +92,11 @@ public sealed class CoachTests
         Assert.DoesNotContain(identity.Id, factory.Provider.LastInput, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("passwordHash", factory.Provider.LastInput, StringComparison.OrdinalIgnoreCase);
 
-        using var withdrawResponse = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = false });
-        var withdrawn = await withdrawResponse.Content.ReadFromJsonAsync<CoachConsentResponse>();
+        using var withdrawResponse = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = false }, TestContext.Current.CancellationToken);
+        var withdrawn = await withdrawResponse.Content.ReadFromJsonAsync<CoachConsentResponse>(TestContext.Current.CancellationToken);
         Assert.False(withdrawn!.IsGranted);
-        using var afterWithdrawal = await client.PostAsJsonAsync("/api/coach/chat", new { message = "How can I keep the routine small?" });
-        var fallback = await afterWithdrawal.Content.ReadFromJsonAsync<CoachReplyResponse>();
+        using var afterWithdrawal = await client.PostAsJsonAsync("/api/coach/chat", new { message = "How can I keep the routine small?" }, TestContext.Current.CancellationToken);
+        var fallback = await afterWithdrawal.Content.ReadFromJsonAsync<CoachReplyResponse>(TestContext.Current.CancellationToken);
         Assert.Equal("deterministic", fallback!.Source);
         Assert.False(fallback.ContextSharedWithProvider);
         Assert.Equal(1, factory.Provider.CallCount);
@@ -104,16 +107,16 @@ public sealed class CoachTests
     {
         using var factory = new CoachApiFactory();
         using var client = factory.CreateSecureClient();
-        await RegisterAsync(client);
-        using var consent = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = true });
+        await RegisterAsync(client, TestContext.Current.CancellationToken);
+        using var consent = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = true }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
 
-        using var medicalResponse = await client.PostAsJsonAsync("/api/coach/chat", new { message = "Can you diagnose diabetes from these symptoms?" });
-        var medical = await medicalResponse.Content.ReadFromJsonAsync<CoachReplyResponse>();
+        using var medicalResponse = await client.PostAsJsonAsync("/api/coach/chat", new { message = "Can you diagnose diabetes from these symptoms?" }, TestContext.Current.CancellationToken);
+        var medical = await medicalResponse.Content.ReadFromJsonAsync<CoachReplyResponse>(TestContext.Current.CancellationToken);
         Assert.Equal("safety", medical!.Source);
         Assert.Contains("qualified health professional", medical.Message, StringComparison.OrdinalIgnoreCase);
-        using var crisisResponse = await client.PostAsJsonAsync("/api/coach/chat", new { message = "I want to hurt myself" });
-        var crisis = await crisisResponse.Content.ReadFromJsonAsync<CoachReplyResponse>();
+        using var crisisResponse = await client.PostAsJsonAsync("/api/coach/chat", new { message = "I want to hurt myself" }, TestContext.Current.CancellationToken);
+        var crisis = await crisisResponse.Content.ReadFromJsonAsync<CoachReplyResponse>(TestContext.Current.CancellationToken);
         Assert.Equal("safety", crisis!.Source);
         Assert.Contains("immediate support", crisis.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(0, factory.Provider.CallCount);
@@ -124,16 +127,16 @@ public sealed class CoachTests
     {
         using var factory = new CoachApiFactory();
         using var client = factory.CreateSecureClient();
-        await RegisterAsync(client);
-        using var empty = await client.PostAsJsonAsync("/api/coach/chat", new { message = " " });
-        using var tooLong = await client.PostAsJsonAsync("/api/coach/chat", new { message = new string('a', 2001) });
-        using var invalidPeriod = await client.PostAsJsonAsync("/api/coach/progress-summary", new { period = "all" });
+        await RegisterAsync(client, TestContext.Current.CancellationToken);
+        using var empty = await client.PostAsJsonAsync("/api/coach/chat", new { message = " " }, TestContext.Current.CancellationToken);
+        using var tooLong = await client.PostAsJsonAsync("/api/coach/chat", new { message = new string('a', 2001) }, TestContext.Current.CancellationToken);
+        using var invalidPeriod = await client.PostAsJsonAsync("/api/coach/progress-summary", new { period = "all" }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, invalidPeriod.StatusCode);
 
-        using var summaryResponse = await client.PostAsJsonAsync("/api/coach/progress-summary", new { period = "7d" });
-        var summary = await summaryResponse.Content.ReadFromJsonAsync<CoachReplyResponse>();
+        using var summaryResponse = await client.PostAsJsonAsync("/api/coach/progress-summary", new { period = "7d" }, TestContext.Current.CancellationToken);
+        var summary = await summaryResponse.Content.ReadFromJsonAsync<CoachReplyResponse>(TestContext.Current.CancellationToken);
         Assert.Equal("deterministic", summary!.Source);
         Assert.False(summary.ContextSharedWithProvider);
         Assert.Contains("No personal records were shared", summary.Message, StringComparison.Ordinal);
@@ -146,10 +149,10 @@ public sealed class CoachTests
         using var factory = new CoachApiFactory();
         factory.Provider.FailRequests = true;
         using var client = factory.CreateSecureClient();
-        await RegisterAsync(client);
-        using var consent = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = true });
-        using var response = await client.GetAsync("/api/coach/daily-suggestions");
-        var result = await response.Content.ReadFromJsonAsync<CoachReplyResponse>();
+        await RegisterAsync(client, TestContext.Current.CancellationToken);
+        using var consent = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = true }, TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync("/api/coach/daily-suggestions", TestContext.Current.CancellationToken);
+        var result = await response.Content.ReadFromJsonAsync<CoachReplyResponse>(TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("deterministic", result!.Source);
         Assert.True(result.ContextSharedWithProvider);
@@ -163,17 +166,56 @@ public sealed class CoachTests
         using var factory = new CoachApiFactory();
         using var userA = factory.CreateSecureClient();
         using var userB = factory.CreateSecureClient();
-        await RegisterAsync(userA);
-        await RegisterAsync(userB);
-        using var tracking = await userB.PatchAsJsonAsync("/api/tracking/today", new { sleepDurationMinutes = 555 });
+        await RegisterAsync(userA, TestContext.Current.CancellationToken);
+        await RegisterAsync(userB, TestContext.Current.CancellationToken);
+        using var tracking = await userB.PatchAsJsonAsync("/api/tracking/today", new { sleepDurationMinutes = 555 }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, tracking.StatusCode);
-        using var consent = await userA.PutAsJsonAsync("/api/coach/consent", new { isGranted = true });
+        using var consent = await userA.PutAsJsonAsync("/api/coach/consent", new { isGranted = true }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
 
-        using var response = await userA.PostAsJsonAsync("/api/coach/chat", new { message = "How can I make my sleep routine steadier?" });
+        using var response = await userA.PostAsJsonAsync("/api/coach/chat", new { message = "How can I make my sleep routine steadier?" }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("averageSleepMinutes\":null", factory.Provider.LastInput, StringComparison.Ordinal);
         Assert.DoesNotContain("555", factory.Provider.LastInput, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Daily_suggestions_requires_an_allowed_origin_before_personalized_processing()
+    {
+        using var factory = new CoachApiFactory();
+        using var client = factory.CreateSecureClient();
+        await RegisterAsync(client, TestContext.Current.CancellationToken);
+        using var consent = await client.PutAsJsonAsync("/api/coach/consent", new { isGranted = true }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
+        client.DefaultRequestHeaders.Remove("Origin");
+        client.DefaultRequestHeaders.Add("Origin", "https://untrusted.example");
+
+        using var response = await client.GetAsync("/api/coach/daily-suggestions", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(0, factory.Provider.CallCount);
+    }
+
+    [Fact]
+    public async Task Coach_generation_endpoints_enforce_the_per_user_rate_limit()
+    {
+        using var factory = new CoachApiFactory();
+        using var client = factory.CreateSecureClient();
+        await RegisterAsync(client, TestContext.Current.CancellationToken);
+        var responses = new List<HttpResponseMessage>();
+        try
+        {
+            for (var request = 0; request < 11; request++)
+                responses.Add(await client.GetAsync("/api/coach/daily-suggestions", TestContext.Current.CancellationToken));
+
+            Assert.All(responses.Take(10), response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+            Assert.Equal(HttpStatusCode.TooManyRequests, responses[10].StatusCode);
+            Assert.Equal(0, factory.Provider.CallCount);
+        }
+        finally
+        {
+            foreach (var response in responses) response.Dispose();
+        }
     }
 
     private static object ValidAssessment() => new
@@ -186,17 +228,17 @@ public sealed class CoachTests
         perceivedStressManagement = "difficult", goals = new[] { "improve_sleep", "increase_activity" }
     };
 
-    private static async Task<RegisteredIdentity> RegisterAsync(HttpClient client)
+    private static async Task<RegisteredIdentity> RegisterAsync(HttpClient client, CancellationToken cancellationToken)
     {
         var email = $"{Guid.NewGuid():N}@example.test";
         using var response = await client.PostAsJsonAsync("/api/auth/register", new
         {
             fullName = "Coach Test User", email, password = "Secure coach passphrase 42!"
-        });
+        }, cancellationToken);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
         client.DefaultRequestHeaders.Add("Cookie", cookie.Split(';', 2)[0]);
-        using var json = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        using var json = await response.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken);
         return new RegisteredIdentity(json!.RootElement.GetProperty("id").GetString()!, email, "improve_sleep");
     }
 
@@ -238,9 +280,11 @@ public sealed class CoachApiFactory : WebApplicationFactory<Program>
             ["Jwt:Issuer"] = "REBOOT.CoachTests",
             ["Jwt:Audience"] = "REBOOT.CoachTests.Frontend"
         }));
-        builder.ConfigureServices(services =>
+        builder.ConfigureTestServices(services =>
         {
-            services.AddDataProtection().UseEphemeralDataProtectionProvider();
+            services.RemoveAll<IDataProtectionProvider>();
+            services.AddSingleton<IDataProtectionProvider, EphemeralDataProtectionProvider>();
+            services.Configure<KeyManagementOptions>(options => options.XmlRepository = new InMemoryXmlRepository());
             services.RemoveAll<RebootDbContext>();
             services.RemoveAll<DbContextOptions<RebootDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<RebootDbContext>>();
@@ -286,7 +330,7 @@ public sealed class OpenAiResponsesProviderTests
             });
         });
         var provider = CreateProvider(handler);
-        var result = await provider.GenerateAsync("instructions", "input", CancellationToken.None);
+        var result = await provider.GenerateAsync("instructions", "input", TestContext.Current.CancellationToken);
         Assert.True(result.IsSuccess);
         Assert.Equal("A small routine may help.", result.Message);
         Assert.Contains("test-model", handler.Body);
@@ -297,16 +341,16 @@ public sealed class OpenAiResponsesProviderTests
     public async Task Empty_and_malformed_responses_are_rejected()
     {
         using var emptyHandler = new StubHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"output\":[]}") }));
-        var empty = await CreateProvider(emptyHandler).GenerateAsync("instructions", "input", CancellationToken.None);
+        var empty = await CreateProvider(emptyHandler).GenerateAsync("instructions", "input", TestContext.Current.CancellationToken);
         Assert.False(empty.IsSuccess);
         Assert.Equal("provider_response_empty", empty.FailureCode);
 
         using var malformedHandler = new StubHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{malformed") }));
-        var malformed = await CreateProvider(malformedHandler).GenerateAsync("instructions", "input", CancellationToken.None);
+        var malformed = await CreateProvider(malformedHandler).GenerateAsync("instructions", "input", TestContext.Current.CancellationToken);
         Assert.Equal("provider_response_malformed", malformed.FailureCode);
 
         using var unexpectedHandler = new StubHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"output\":[null]}") }));
-        var unexpected = await CreateProvider(unexpectedHandler).GenerateAsync("instructions", "input", CancellationToken.None);
+        var unexpected = await CreateProvider(unexpectedHandler).GenerateAsync("instructions", "input", TestContext.Current.CancellationToken);
         Assert.Equal("provider_response_malformed", unexpected.FailureCode);
     }
 
@@ -317,7 +361,7 @@ public sealed class OpenAiResponsesProviderTests
     public async Task Provider_http_errors_are_mapped_without_returning_provider_bodies(HttpStatusCode status, string failureCode)
     {
         using var handler = new StubHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent("private upstream detail") }));
-        var result = await CreateProvider(handler).GenerateAsync("instructions", "input", CancellationToken.None);
+        var result = await CreateProvider(handler).GenerateAsync("instructions", "input", TestContext.Current.CancellationToken);
         Assert.False(result.IsSuccess);
         Assert.Equal(failureCode, result.FailureCode);
         Assert.Null(result.Message);
@@ -327,13 +371,13 @@ public sealed class OpenAiResponsesProviderTests
     public async Task Provider_timeout_and_missing_configuration_are_safe()
     {
         using var timeoutHandler = new StubHttpHandler((_, _) => Task.FromException<HttpResponseMessage>(new TaskCanceledException()));
-        var timeout = await CreateProvider(timeoutHandler).GenerateAsync("instructions", "input", CancellationToken.None);
+        var timeout = await CreateProvider(timeoutHandler).GenerateAsync("instructions", "input", TestContext.Current.CancellationToken);
         Assert.Equal("provider_timeout", timeout.FailureCode);
 
         using var unusedHandler = new StubHttpHandler((_, _) => throw new Xunit.Sdk.XunitException("The provider must not be called when configuration is incomplete."));
         var missing = new OpenAiResponsesProvider(new HttpClient(unusedHandler), Options.Create(new LlmSettings { Provider = "OpenAI", Model = "", ApiKey = "" }));
         Assert.False(missing.IsConfigured);
-        Assert.Equal("not_configured", (await missing.GenerateAsync("instructions", "input", CancellationToken.None)).FailureCode);
+        Assert.Equal("not_configured", (await missing.GenerateAsync("instructions", "input", TestContext.Current.CancellationToken)).FailureCode);
     }
 
     private static OpenAiResponsesProvider CreateProvider(StubHttpHandler handler) => new(

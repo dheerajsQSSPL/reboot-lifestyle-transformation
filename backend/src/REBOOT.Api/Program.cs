@@ -33,16 +33,20 @@ builder.Services.AddScoped<DailyTrackingService>();
 builder.Services.AddScoped<AnalyticsService>();
 builder.Services.AddScoped<LifestyleCoachService>();
 builder.Services.AddScoped<ICoachContextPreparer, CoachContextPreparer>();
-builder.Services.AddRateLimiter(options => options.AddPolicy("Coach", context =>
-    RateLimitPartition.GetFixedWindowLimiter(
-        context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 10,
-            Window = TimeSpan.FromMinutes(1),
-            QueueLimit = 0,
-            AutoReplenishment = true
-        })));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("Coach", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
 builder.Services.AddSingleton<IChallengeTaskGenerator, ChallengeTaskGenerator>();
 builder.Services.AddSingleton(TimeProvider.System);
 

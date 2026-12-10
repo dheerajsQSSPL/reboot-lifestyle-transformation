@@ -1,5 +1,9 @@
 # 04 — Test
 
+## 2026-12-10 — Day 9 full-suite validation
+
+The final Day 9 backend build passed with 0 errors and one NU1902 advisory warning. The host-permission `dotnet test` run and direct xUnit v3 invocation each passed 45/45 tests. The sandboxed `dotnet test` attempt exited before discovery with a named-pipe `UnauthorizedAccessException` and ran zero tests. The frontend Vite production build passed. `npm audit --offline` reported no advisories from its local cache; live NuGet vulnerability metadata was unavailable because NuGet DNS/network access failed. See the [quality review](../05-review/day-09-quality-review.md) for commands, scope, and limitations.
+
 ## 2026-12-10 — Day 8 AI lifestyle coach validation
 
 Planned checks: backend solution build; direct xUnit suite including consent/context, anonymous access, withdrawal, provider mock success/error/timeout and safe fallback; frontend production build; `git diff --check`. No paid provider calls are part of tests. Database migration is not applied unless the configured target can be verified as REBOOT. Record the final observed outcomes below after the validation run.

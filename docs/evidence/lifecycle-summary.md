@@ -1,5 +1,9 @@
 # Lifecycle evidence summary
 
+## Day 9 review snapshot — 2026-12-10
+
+The backend has a successful build and 45/45 passing xUnit tests; the frontend production build passed. Review fixed a coach Origin-check gap and rate-limit status, and made test key storage ephemeral. Release readiness remains blocked by an unresolved moderate NuGet advisory and unverified database, live-provider, browser/accessibility, and deployment conditions. See the [Day 9 quality review](../lifecycle/05-review/day-09-quality-review.md). This does not mark the overall lifecycle shipped.
+
 Update this summary with links to dated evidence as each stage progresses. “Pending” means there is no completed work being claimed for that stage.
 
 | Stage | Status at initialization | Evidence |

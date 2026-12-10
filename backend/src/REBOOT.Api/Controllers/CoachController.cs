@@ -55,6 +55,7 @@ public sealed class CoachController(LifestyleCoachService coach, IConfiguration 
     [EnableRateLimiting("Coach")]
     public async Task<ActionResult<CoachReplyResponse>> GetDailySuggestions(CancellationToken cancellationToken)
     {
+        if (!AllowedBrowserOrigin.IsValid(Request, configuration)) return StatusCode(StatusCodes.Status403Forbidden);
         if (!TryGetUserId(out var userId)) return Unauthorized();
         return Ok(await coach.GetDailySuggestionsAsync(userId, cancellationToken));
     }

@@ -1,10 +1,17 @@
 using System.Net;
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Xml.Linq;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using REBOOT.Infrastructure.Persistence;
 
 namespace REBOOT.Tests;
@@ -50,6 +57,13 @@ public sealed class HealthEndpointTests(ApiFactory factory) : IClassFixture<ApiF
 
         Assert.Equal("Microsoft.EntityFrameworkCore.SqlServer", dbContext.Database.ProviderName);
     }
+
+    [Fact]
+    public void Test_host_uses_ephemeral_data_protection()
+    {
+        Assert.IsType<EphemeralDataProtectionProvider>(
+            factory.Services.GetRequiredService<IDataProtectionProvider>());
+    }
 }
 
 public class ApiFactory : WebApplicationFactory<Program>
@@ -67,6 +81,12 @@ public class ApiFactory : WebApplicationFactory<Program>
                 ["Jwt:Audience"] = "REBOOT.Tests.Frontend"
             }));
         builder.ConfigureServices(ConfigureTestServices);
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IDataProtectionProvider>();
+            services.AddSingleton<IDataProtectionProvider, EphemeralDataProtectionProvider>();
+            services.Configure<KeyManagementOptions>(options => options.XmlRepository = new InMemoryXmlRepository());
+        });
     }
 
     public HttpClient CreateSecureClient()
@@ -81,4 +101,13 @@ public class ApiFactory : WebApplicationFactory<Program>
     }
 
     protected virtual void ConfigureTestServices(IServiceCollection services) { }
+}
+
+internal sealed class InMemoryXmlRepository : IXmlRepository
+{
+    private readonly ConcurrentQueue<XElement> _elements = new();
+
+    public IReadOnlyCollection<XElement> GetAllElements() => _elements.Select(element => new XElement(element)).ToArray();
+
+    public void StoreElement(XElement element, string? friendlyName) => _elements.Enqueue(new XElement(element));
 }

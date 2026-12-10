@@ -1,5 +1,12 @@
 # 02 — Plan
 
+## 2026-12-10 — Day 9 quality review
+
+- Scope: audit existing auth, assessment, challenge, tracking, analytics, AI coach, frontend, persistence model, dependency state, and test setup; fix only reproducible defects; no new product features or packages.
+- Acceptance: run backend build and complete existing suite, frontend production build, inspect dependency advisories and final diff, record limitations, and commit/push only if validation passes and `main`/`origin` remain as specified.
+- Release criteria: no unresolved high-severity defects; explicitly disposition the `Microsoft.Extensions.Identity.Core` advisory, unverified consent migration target, browser checks, and live provider state.
+- Review outcome and evidence: [Day 9 quality review](../05-review/day-09-quality-review.md).
+
 ## 2026-12-10 — Day 8 AI lifestyle coach
 
 - Scope: one optional OpenAI Responses API integration, no provider switching, no AI dependency in core workflows, and no persisted conversation history.

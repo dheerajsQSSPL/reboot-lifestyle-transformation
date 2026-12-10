@@ -1,5 +1,9 @@
 # 05 — Review
 
+## 2026-12-10 — Day 9 comprehensive quality review
+
+The audit fixed a missing allowed-Origin check on personalized daily suggestions and standardized coach rate-limit responses to 429. It also isolated test-host Data Protection. Backend tests passed 45/45 and the frontend production build passed. One moderate NuGet advisory remains unresolved; the consent migration target, live AI, browser/accessibility behavior, and deployment were not verified. The release verdict is **not release-ready**. See the [full Day 9 report](day-09-quality-review.md).
+
 ## 2026-12-10 — AI coach privacy, security, and safety source review
 
 Source review checks: every route is authenticated and JWT-owned; status reveals no secret; explicit consent defaults false and is rechecked immediately before a provider call; consent writes require allowed HTTPS origin; questions and request bodies are bounded; chat/suggestion/progress calls have a per-user/IP fixed-window limit; the typed provider uses HTTPS and server-only bearer credentials, does not log prompts or bodies, maps upstream failures to safe results and has a bounded timeout/output size. Context is owner-scoped through existing application services, topic-filtered, and summarized over 7/30 UTC dates. The coach has no transcript persistence. Medical/crisis phrase interception and generated-output phrase checks are limited defenses, not comprehensive moderation. The database migration was not applied because the configured target was not verified. Backend build, 42 xUnit tests, frontend production build, and `git diff --check` passed. Browser/accessibility review and live inference remain unverified.

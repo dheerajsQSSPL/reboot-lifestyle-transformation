@@ -1,5 +1,9 @@
 # 03 — Build
 
+## 2026-12-10 — Day 9 verified corrections
+
+Fixed the coach daily-suggestions route so personalized generation requires an allowed browser Origin, aligned coach limiter rejections to HTTP 429, and isolated integration-test Data Protection keys in memory. Added regression coverage for the origin guard, rate limit, and ephemeral test setup, and passed the current cancellation token through coach test I/O. No product feature, dependency, or schema change was introduced. Findings and exact verification are in the [Day 9 quality review](../05-review/day-09-quality-review.md).
+
 ## 2026-12-10 — Day 8 AI lifestyle coach
 
 Implemented consent-gated coach flow in Clean Architecture: Application-owned context/provider/consent contracts, deterministic coach orchestration and safety handling; Infrastructure OpenAI Responses adapter and user-row consent repository; authenticated/rate-limited API; React coach page with disclosure, consent, chat, suggestions and progress explanation. Added an additive migration for consent metadata, OpenAI placeholder configuration, AI privacy/safety/ADR/API/setup documentation, and integration/provider tests. Context is topic-filtered, derived from current-user records, bounded to 7/30 UTC-day summaries, and excludes account identifiers. Conversation messages are not retained. The migration was generated but not applied because the configured database target was not verified.
