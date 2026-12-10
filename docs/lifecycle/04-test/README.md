@@ -1,5 +1,20 @@
 # 04 — Test
 
+## 2026-12-10 — Day 10 documentation and CI validation
+
+| Check | Observed result |
+|---|---|
+| `dotnet restore backend/REBOOT.sln --verbosity minimal` | Passed with host permissions; all projects up to date. One existing NU1902 moderate advisory warning was reported. The restricted attempt exited before diagnostics. |
+| `dotnet build backend/REBOOT.sln --configuration Release --no-restore --verbosity minimal` | Passed; 0 errors, 1 NU1902 advisory warning for `Microsoft.Extensions.Identity.Core` 10.0.0. |
+| `dotnet test backend/REBOOT.sln --configuration Release --no-build --no-restore --verbosity normal` | Passed; 45 total, 45 passed, 0 failed, 0 skipped. The summary was present in command output. |
+| `npm ci --no-audit --no-fund` in `frontend/` | Passed with host permissions; installed 83 packages from the lockfile. The restricted process first ended with an npm internal exit-handler error. |
+| `npm run build` in `frontend/` | Passed; Vite 7.3.8 transformed 56 modules and emitted production assets. |
+| `.github/workflows/ci.yml` | Structural syntax check passed for the workflow's YAML subset (61 lines), using a Python standard-library check. No dedicated YAML parser or `actionlint` was installed, so GitHub schema validation is not claimed. |
+| `git diff --check` | Passed after documentation updates. |
+| GitHub Actions execution | Not observed; the workflow is configured, but no hosted run result is claimed. |
+
+These local results validate the commands selected for CI on this Windows host. The sandbox-specific named-pipe failure from Day 9 is documented above; the Day 10 Release test suite executed successfully with host permissions. No SQL Server, migration, live AI provider, browser, or deployment check was performed.
+
 ## 2026-12-10 — Day 9 full-suite validation
 
 The final Day 9 backend build passed with 0 errors and one NU1902 advisory warning. The host-permission `dotnet test` run and direct xUnit v3 invocation each passed 45/45 tests. The sandboxed `dotnet test` attempt exited before discovery with a named-pipe `UnauthorizedAccessException` and ran zero tests. The frontend Vite production build passed. `npm audit --offline` reported no advisories from its local cache; live NuGet vulnerability metadata was unavailable because NuGet DNS/network access failed. See the [quality review](../05-review/day-09-quality-review.md) for commands, scope, and limitations.

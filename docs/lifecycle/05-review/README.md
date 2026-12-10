@@ -1,5 +1,9 @@
 # 05 — Review
 
+## 2026-12-10 — Day 10 documentation and CI review
+
+Reviewed the setup instructions against the checked-in projects/configuration, verified API route metadata against controllers, and reviewed the workflow for read-only permissions, explicit triggers, lockfile-based installs, full tests, and absence of secrets, migrations, or deployment steps. Secret/environment examples remain placeholders and local secrets were not inspected. Local Release build and 45 backend tests passed; frontend lockfile installation/build passed. No dedicated YAML parser was installed; only the workflow's supported YAML subset was structurally checked. No GitHub-hosted run, database, browser, or live provider was reviewed.
+
 ## 2026-12-10 — Day 9 comprehensive quality review
 
 The audit fixed a missing allowed-Origin check on personalized daily suggestions and standardized coach rate-limit responses to 429. It also isolated test-host Data Protection. Backend tests passed 45/45 and the frontend production build passed. One moderate NuGet advisory remains unresolved; the consent migration target, live AI, browser/accessibility behavior, and deployment were not verified. The release verdict is **not release-ready**. See the [full Day 9 report](day-09-quality-review.md).

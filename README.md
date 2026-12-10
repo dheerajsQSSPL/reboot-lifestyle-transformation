@@ -1,20 +1,30 @@
 # REBOOT
 
-REBOOT is a planned 30-day lifestyle transformation platform focused on sustainable habits in digital wellbeing, nutrition awareness, physical fitness, sleep, mental wellbeing, and metabolic health awareness. It is being developed individually for the Build with Codex One-Month Challenge.
+REBOOT is a 30-day lifestyle transformation platform that helps young adults and working professionals build sustainable habits in sleep, physical activity, nutrition awareness, digital wellbeing, and stress-management routines. It addresses the difficulty of turning broad lifestyle goals into a manageable daily routine through a baseline assessment, a structured challenge, optional self-tracking, and descriptive progress feedback. It is a wellness education and habit-support product, not a clinical or treatment tool.
 
 ## Current status
 
-The Day 8 vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, a data-backed dashboard with bounded lifestyle analytics, and an optional consent-based AI lifestyle coach. Refresh tokens, CI, and deployment remain planned.
+The implemented vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, a data-backed dashboard with bounded lifestyle analytics, and an optional consent-based AI lifestyle coach. Day 10 adds developer documentation and a GitHub Actions CI workflow. Local Day 10 validation passed: backend build, all 45 backend tests, `npm ci`, and the frontend production build. The hosted GitHub Actions run has not yet been verified. Refresh tokens, production hosting, and deployment remain out of scope.
 
 The project is time-boxed, so prioritize one working, safe, demonstrable user journey and essential quality checks over optional features.
 
-## Planned stack
+## Technology stack
 
-React, JavaScript/JSX, Vite, Tailwind CSS; ASP.NET Core Web API on .NET 10 and C#; Clean Architecture in a modular monolith; SQL Server and EF Core; JWT authentication; one configurable LLM behind an abstraction; xUnit and ASP.NET Core integration tests; GitHub Actions; hosted frontend/backend with secure database configuration.
+React with JavaScript/JSX, Vite, and Tailwind CSS; ASP.NET Core Web API on .NET 10 and C#; Clean Architecture in a modular monolith; SQL Server and EF Core; JWT bearer authentication carried in a Secure, HttpOnly, SameSite=Strict cookie; one optional configurable OpenAI Responses API integration behind an Application-owned interface; xUnit and ASP.NET Core integration tests; GitHub Actions for build, test, and frontend build checks.
+
+## Architecture overview
+
+The React client calls the authenticated API over HTTPS. The API composes Application use cases and Infrastructure adapters. Domain owns challenge and tracking rules; Infrastructure implements SQL Server persistence and the single external AI adapter. The browser never receives the JWT or AI provider credential. See the [architecture guide](docs/architecture/README.md) for the project map, runtime flows, and data boundaries.
+
+## Screenshots
+
+No reviewed, redacted application screenshots are available yet. Add approved UI captures under [docs/evidence/screenshots](docs/evidence/screenshots/README.md) after interactive browser review; do not include account details or private lifestyle information.
 
 ## Backend setup
 
 Prerequisites: .NET 10 SDK and the configured SQL Server instance for local migration/application use. API integration tests use an in-memory database and do not connect to SQL Server.
+
+See the [developer setup guide](docs/development-setup.md) for verified local versions, SQL Server configuration, User Secrets, migration cautions, and troubleshooting.
 
 From the repository root:
 
@@ -58,13 +68,17 @@ Prerequisites: Node.js 20 or later and npm. In another terminal:
 ```powershell
 cd frontend
 Copy-Item .env.example .env
-npm install
+npm ci
 npm run dev
 ```
 
 Run the certificate export command from the backend setup before starting Vite. The PFX is a local development certificate and is ignored by Git. Vite reads its path from `VITE_HTTPS_PFX_PATH`. `VITE_API_BASE_URL` points to the API HTTPS origin and defaults in `.env.example` to the local HTTPS profile. Keep the URL aligned with the API launch profile. The API allows only configured CORS origins; Development allows `https://localhost:5173`.
 
 The browser receives the JWT only as an HttpOnly, Secure, SameSite=Strict cookie. The React app uses `fetch` with credentials and stores only the safe user profile in memory. It does not store tokens in `localStorage`. This limits direct token access from JavaScript; XSS can still perform authenticated actions. See [ADR 0003](docs/architecture/decisions/0003-authentication-and-token-storage.md).
+
+## Tests and CI
+
+Run the backend build and complete tests with `dotnet build backend/REBOOT.sln` and `dotnet test backend/REBOOT.sln`. Build the frontend with `npm ci` and `npm run build` from `frontend/`. The backend uses Microsoft Testing Platform through the root `global.json`; a test host may fail before discovery in restricted local sandboxes, so confirm a test summary rather than treating a build as test success. The [CI workflow](.github/workflows/ci.yml) runs the full suite on a GitHub-hosted runner. No frontend test runner is configured.
 
 ## Authentication API
 
@@ -104,7 +118,16 @@ Analytics averages include only dates with the corresponding recorded value. Act
 - [Architecture decisions](docs/architecture/)
 - [Research references](docs/research/)
 - [API documentation](docs/api/)
+- [Developer setup guide](docs/development-setup.md)
 - [Codex evidence pack](docs/evidence/)
+
+## Known limitations
+
+- The Day 9 review recorded a moderate NuGet advisory for `Microsoft.Extensions.Identity.Core` 10.0.0; review and resolve it before release.
+- The additive AI consent migration must only be applied after confirming the configured connection targets the intended REBOOT database. No migration is applied by CI.
+- Live AI inference, a full interactive browser/accessibility review, and production deployment have not been verified.
+- Tracking uses UTC dates without user-specific time zones. There are no refresh tokens, password reset, or frontend automated tests.
+- AI safety screening is limited and is not a substitute for qualified medical, emergency, or crisis support.
 
 ## Health and privacy
 

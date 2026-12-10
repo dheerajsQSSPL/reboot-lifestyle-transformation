@@ -1,5 +1,9 @@
 # 03 — Build
 
+## 2026-12-10 — Day 10 documentation and CI
+
+Added a developer setup guide, updated root README and architecture/API documentation, and created `.github/workflows/ci.yml`. The workflow has independent Ubuntu backend and frontend jobs, read-only contents permission, checkout/setup actions pinned to stable major versions, and no secret-dependent step, migration, or deployment. Local verification and the GitHub run status will be recorded in [04 — Test](../04-test/README.md) and [08 — Automate](../08-automate/README.md).
+
 ## 2026-12-10 — Day 9 verified corrections
 
 Fixed the coach daily-suggestions route so personalized generation requires an allowed browser Origin, aligned coach limiter rejections to HTTP 429, and isolated integration-test Data Protection keys in memory. Added regression coverage for the origin guard, rate limit, and ephemeral test setup, and passed the current cancellation token through coach test I/O. No product feature, dependency, or schema change was introduced. Findings and exact verification are in the [Day 9 quality review](../05-review/day-09-quality-review.md).

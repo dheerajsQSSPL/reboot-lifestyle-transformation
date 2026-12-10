@@ -20,12 +20,28 @@ flowchart LR
 - **Domain** also owns the challenge aggregate, challenge days/tasks, phases, completion transitions, and aggregate invariants.
 - **Domain** owns the `DailyTracking` record, activity entries, the fixed habit catalog, and validation invariants for daily logging.
 - **Application** owns authentication, assessment, challenge, and daily tracking use cases; boundary validation; DTOs; and persistence/security interfaces. Challenge templates and deterministic assessment-to-task rules live here, without LLM dependencies.
+- **Application** also owns dashboard and bounded analytics response models/calculations plus AI coach orchestration, consent/context/provider contracts, safety checks, and deterministic fallbacks.
 - **Infrastructure** implements EF Core persistence for users, assessments, challenges, and daily tracking, ASP.NET Core Identity password hashing, and signed JWT issuance and validation.
+- **Infrastructure** implements owner/date-filtered analytics queries, coach-consent persistence, and the sole OpenAI Responses API adapter over `HttpClient`.
 - **API** owns HTTP validation and mapping, cookie behavior, authentication/authorization middleware, CORS, request-origin checks, and startup composition.
 - **Frontend** owns React routes, the six-step assessment state, summary rendering, API calls, and authenticated UI state. It never reads or stores the JWT itself.
 - **Tests** run HTTP integration coverage against the API and EF Core in-memory persistence; they do not connect to SQL Server.
 
 Dependencies point inward: Domain references no other REBOOT layer; Application points to Domain; Infrastructure implements application boundaries; API is the composition root.
+
+## Runtime communication
+
+```mermaid
+flowchart LR
+    Browser[React + Vite] -->|HTTPS JSON; HttpOnly cookie| Api[ASP.NET Core API]
+    Api --> App[Application use cases and DTOs]
+    App --> Domain[Domain rules and entities]
+    Api --> Infra[Infrastructure adapters]
+    Infra --> Db[(SQL Server via EF Core)]
+    Infra -->|Coach requests only, after explicit consent| OpenAI[OpenAI Responses API]
+```
+
+The API derives the owner from the validated JWT subject and passes it into the Application workflow; clients do not submit an owner ID. Challenge task completion and daily lifestyle tracking are separate workflows. Dashboard progress reuses the challenge response rules, while analytics query saved tracking and habit records over bounded UTC calendar ranges. Consent is stored on the user's existing row; chat history is not stored. Provider credentials remain in backend configuration and never reach the browser.
 
 ## Optional AI coach
 
@@ -52,6 +68,10 @@ Each account has one `LifestyleAssessment` row with a required foreign key to `U
 ## Daily tracking
 
 `DailyTracking` is an optional user-owned UTC date record, unique by `(UserId, TrackingDate)`. Nullable measurement columns support partial logging; separate `ActivityEntry` and `DailyHabitEntry` children support multiple activities and one entry per predefined habit/day. Tracking has a user FK but intentionally no challenge-day FK, so it works without an active challenge and cannot update `ChallengeTask` completion. SQL Server range/code constraints complement Application and Domain validation. Updates to today's measurements are partial; historical dates can be reviewed, and activity/habit entries can be changed on any non-future tracking date. Dates use `DateOnly` and UTC calendar boundaries; user-specific time zones are a future enhancement. See [ADR 0006](decisions/0006-daily-lifestyle-tracking.md).
+
+## Dashboard and analytics
+
+The authenticated dashboard endpoint composes assessment presence, the latest challenge response, today's task information, recent activity, and a seven-UTC-day tracking summary. It does not create a second challenge completion rule. Analytics supports bounded `7d`, `30d`, and latest-challenge periods. Infrastructure filters by authenticated user and inclusive date range and projects only measurements plus the activity/habit fields needed for aggregation. Missing values remain absent/null and are excluded from averages; no-record days are not converted to zero or failure. Measures are descriptive lifestyle summaries, not clinical scores. See the [API formulas and period rules](../api/README.md).
 
 ## Configuration
 

@@ -1,5 +1,9 @@
 # Lifecycle evidence summary
 
+## Day 10 snapshot — 2026-12-10
+
+Developer setup, root README, architecture/API guidance, and the build/test GitHub Actions workflow were updated. Local .NET Release build and all 45 backend tests passed; `npm ci` and the frontend production build passed. CI is configured for `main`, pull requests to `main`, and manual dispatch, but no hosted workflow result is claimed. The workflow YAML received a standard-library structural check; no dedicated YAML/action linter was available. Database, browser, live AI, and deployment verification remain outstanding. See the [Day 10 test record](../lifecycle/04-test/README.md) and [automation record](../lifecycle/08-automate/README.md).
+
 ## Day 9 review snapshot — 2026-12-10
 
 The backend has a successful build and 45/45 passing xUnit tests; the frontend production build passed. Review fixed a coach Origin-check gap and rate-limit status, and made test key storage ephemeral. Release readiness remains blocked by an unresolved moderate NuGet advisory and unverified database, live-provider, browser/accessibility, and deployment conditions. See the [Day 9 quality review](../lifecycle/05-review/day-09-quality-review.md). This does not mark the overall lifecycle shipped.

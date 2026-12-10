@@ -1,5 +1,11 @@
 # 02 — Plan
 
+## 2026-12-10 — Day 10 documentation and CI
+
+- Scope: bring root, developer setup, architecture, API, and test guidance in line with implemented behavior; add one build/test-only GitHub Actions workflow.
+- CI acceptance: pushes to `main`, pull requests targeting `main`, and manual dispatch; .NET 10 full restore/build/test plus Node 20 lockfile install and production build; read-only permissions; no deployment, migration, secrets, or feature work.
+- Validation: run the exact backend and frontend commands locally, validate workflow syntax with available local tools, inspect placeholders and tracked files, and report separately whether a GitHub run was observed.
+
 ## 2026-12-10 — Day 9 quality review
 
 - Scope: audit existing auth, assessment, challenge, tracking, analytics, AI coach, frontend, persistence model, dependency state, and test setup; fix only reproducible defects; no new product features or packages.
