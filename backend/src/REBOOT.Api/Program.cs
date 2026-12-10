@@ -4,6 +4,9 @@ using REBOOT.Application.Assessments;
 using REBOOT.Application.Challenges;
 using REBOOT.Application.Tracking;
 using REBOOT.Application.Analytics;
+using REBOOT.Application.Coach;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +31,18 @@ builder.Services.AddScoped<LifestyleAssessmentService>();
 builder.Services.AddScoped<ChallengeService>();
 builder.Services.AddScoped<DailyTrackingService>();
 builder.Services.AddScoped<AnalyticsService>();
+builder.Services.AddScoped<LifestyleCoachService>();
+builder.Services.AddScoped<ICoachContextPreparer, CoachContextPreparer>();
+builder.Services.AddRateLimiter(options => options.AddPolicy("Coach", context =>
+    RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        })));
 builder.Services.AddSingleton<IChallengeTaskGenerator, ChallengeTaskGenerator>();
 builder.Services.AddSingleton(TimeProvider.System);
 
@@ -68,6 +83,7 @@ app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 
 app.Run();

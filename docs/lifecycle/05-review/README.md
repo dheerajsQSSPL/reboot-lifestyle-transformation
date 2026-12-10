@@ -1,5 +1,9 @@
 # 05 — Review
 
+## 2026-12-10 — AI coach privacy, security, and safety source review
+
+Source review checks: every route is authenticated and JWT-owned; status reveals no secret; explicit consent defaults false and is rechecked immediately before a provider call; consent writes require allowed HTTPS origin; questions and request bodies are bounded; chat/suggestion/progress calls have a per-user/IP fixed-window limit; the typed provider uses HTTPS and server-only bearer credentials, does not log prompts or bodies, maps upstream failures to safe results and has a bounded timeout/output size. Context is owner-scoped through existing application services, topic-filtered, and summarized over 7/30 UTC dates. The coach has no transcript persistence. Medical/crisis phrase interception and generated-output phrase checks are limited defenses, not comprehensive moderation. The database migration was not applied because the configured target was not verified. Backend build, 42 xUnit tests, frontend production build, and `git diff --check` passed. Browser/accessibility review and live inference remain unverified.
+
 ## 2026-12-10 — Dashboard and analytics source review
 
 The new analytics routes require authorization and derive ownership from the JWT; the EF tracking query and child queries filter the same user and inclusive date range. Period input is allowlisted and each returned range is bounded to 30 days. DTOs expose only summary values and daily points; no persistence entities or user ID are returned. Missing measurements use null, and activity/health summaries are labeled as recorded data rather than clinical scores. Challenge progress is sourced from the existing challenge response. No migration or package was introduced. Source review only; browser, keyboard, and assistive-technology review remain pending.

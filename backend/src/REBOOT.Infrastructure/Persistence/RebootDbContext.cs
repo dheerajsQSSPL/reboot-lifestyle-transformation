@@ -32,6 +32,9 @@ public sealed class RebootDbContext(DbContextOptions<RebootDbContext> options) :
             entity.Property(user => user.PasswordHash).HasMaxLength(512).IsRequired();
             entity.Property(user => user.CreatedAt).IsRequired();
             entity.Property(user => user.IsActive).IsRequired();
+            entity.Property(user => user.LifestyleCoachConsentGranted).HasDefaultValue(false).IsRequired();
+            entity.Property(user => user.LifestyleCoachConsentUpdatedAt);
+            entity.Property(user => user.LifestyleCoachConsentPolicyVersion).HasMaxLength(32);
         });
 
         var goalsComparer = new ValueComparer<List<string>>(

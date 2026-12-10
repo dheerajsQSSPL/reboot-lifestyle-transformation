@@ -7,6 +7,7 @@ import { AssessmentSummary } from './pages/AssessmentSummary.jsx'
 import { ChallengePage } from './pages/ChallengePage.jsx'
 import { TrackingPage } from './pages/TrackingPage.jsx'
 import { AnalyticsPage } from './pages/AnalyticsPage.jsx'
+import { CoachPage } from './pages/CoachPage.jsx'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -22,6 +23,7 @@ export default function App() {
       <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthPage mode="register" />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
+      <Route path="/coach" element={<ProtectedRoute><CoachPage /></ProtectedRoute>} />
       <Route path="/assessment" element={<ProtectedRoute><AssessmentPage /></ProtectedRoute>} />
       <Route path="/assessment/summary" element={<ProtectedRoute><AssessmentSummary /></ProtectedRoute>} />
       <Route path="/challenge" element={<ProtectedRoute><ChallengePage /></ProtectedRoute>} />

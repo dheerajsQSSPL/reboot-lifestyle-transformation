@@ -56,7 +56,7 @@ export function AnalyticsPage() {
 
   return <main className="dashboard-shell analytics-shell">
     <header className="topbar"><Link className="wordmark" to="/dashboard"><span className="wordmark-icon">R</span> REBOOT</Link><Link className="text-link" to="/dashboard">← Dashboard</Link></header>
-    <nav className="dashboard-nav" aria-label="Main navigation"><Link to="/dashboard">Overview</Link><Link to="/challenge">Challenge</Link><Link to="/tracking">Daily tracking</Link><Link to="/analytics" aria-current="page">Analytics</Link><Link to="/assessment">Assessment</Link></nav>
+    <nav className="dashboard-nav" aria-label="Main navigation"><Link to="/dashboard">Overview</Link><Link to="/challenge">Challenge</Link><Link to="/tracking">Daily tracking</Link><Link to="/analytics" aria-current="page">Analytics</Link><Link to="/coach">AI coach</Link><Link to="/assessment">Assessment</Link></nav>
     <section className="welcome-block analytics-welcome"><p className="eyebrow">Your records, clearly summarized</p><h1>Lifestyle analytics</h1><p>Only values you recorded are included. Blank days remain blank.</p></section>
     <div className="period-controls" role="group" aria-label="Analytics date range">
       {[['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['challenge', 'Challenge duration']].map(([key, label]) => <button key={key} className={period === key ? 'period-button selected' : 'period-button'} aria-pressed={period === key} onClick={() => setPeriod(key)}>{label}</button>)}

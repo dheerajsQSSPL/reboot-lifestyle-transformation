@@ -18,7 +18,7 @@ function Metric({ label, value, detail }) {
 function Navigation({ onLogout }) {
   return <nav className="dashboard-nav" aria-label="Main navigation">
     <Link to="/dashboard" aria-current="page">Overview</Link><Link to="/challenge">Challenge</Link>
-    <Link to="/tracking">Daily tracking</Link><Link to="/analytics">Analytics</Link><Link to="/assessment">Assessment</Link>
+    <Link to="/tracking">Daily tracking</Link><Link to="/analytics">Analytics</Link><Link to="/coach">AI coach</Link><Link to="/assessment">Assessment</Link>
     <button className="text-button" onClick={onLogout}>Log out</button>
   </nav>
 }

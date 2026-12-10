@@ -8,3 +8,4 @@ Store concise Architecture Decision Records here. Number records in sequence (`0
 - [ADR 0004: lifestyle assessment storage and retakes](0004-lifestyle-assessment.md)
 - [ADR 0005: deterministic personalized challenge engine](0005-challenge-engine.md)
 - [ADR 0006: daily lifestyle tracking](0006-daily-lifestyle-tracking.md)
+- [ADR 0007: optional AI coach provider and consent](0007-ai-coach-privacy-and-provider.md)

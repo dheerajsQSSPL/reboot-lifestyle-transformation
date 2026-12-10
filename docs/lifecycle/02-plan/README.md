@@ -1,5 +1,13 @@
 # 02 — Plan
 
+## 2026-12-10 — Day 8 AI lifestyle coach
+
+- Scope: one optional OpenAI Responses API integration, no provider switching, no AI dependency in core workflows, and no persisted conversation history.
+- Acceptance: explicit opt-in before external context transmission; withdrawal blocks future transmission; bounded topic-filtered owner-scoped context; safe and validated provider responses; deterministic fallback; authenticated and rate-limited endpoints; consent migration remains additive.
+- Privacy boundary: share only needed self-reported assessment fields, selected goals, current challenge summary, and bounded 7/30 UTC-day aggregates. Exclude user identity/account data and complete records. The page discloses external processing before consent.
+- Validation plan: provider mock tests, authenticated API/consent tests, context-minimization assertions, backend build/full xUnit suite, frontend production build, diff and secret review.
+- Open limitation: apply the generated additive consent migration only after confirming the configured SQL Server database is REBOOT; this task does not inspect external secret stores or connect to a database.
+
 ## Day 7 — dashboard and lifestyle analytics
 
 **Status:** Implemented; validation recorded in [Test](../04-test/README.md).

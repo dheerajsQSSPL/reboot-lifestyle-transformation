@@ -1,5 +1,19 @@
 # 04 — Test
 
+## 2026-12-10 — Day 8 AI lifestyle coach validation
+
+Planned checks: backend solution build; direct xUnit suite including consent/context, anonymous access, withdrawal, provider mock success/error/timeout and safe fallback; frontend production build; `git diff --check`. No paid provider calls are part of tests. Database migration is not applied unless the configured target can be verified as REBOOT. Record the final observed outcomes below after the validation run.
+
+### Day 8 observed validation
+
+- `dotnet build backend/REBOOT.sln --no-restore --verbosity minimal` outside the sandbox — passed, 0 errors. Build reports existing NuGet advisory `NU1902` for `Microsoft.Extensions.Identity.Core` 10.0.0 and xUnit `xUnit1051` analyzer warnings in the coach tests.
+- `dotnet test backend/REBOOT.sln --no-build --no-restore --verbosity minimal` — passed, 42/42.
+- `dotnet backend/tests/REBOOT.Tests/bin/Debug/net10.0/REBOOT.Tests.dll -noLogo -reporter default` — passed, 42/42.
+- `npm run build` in `frontend/` — passed (Vite production build).
+- `git diff --check` — passed; Git reported only expected LF-to-CRLF working-copy notices.
+- Sandboxed MSBuild restore exited 1 before diagnostics; the successful backend build/test runs were authorized outside the sandbox and used only this repository.
+- No live AI inference, SQL Server connection/migration application, browser test, or database inspection occurred.
+
 ## 2026-12-10 — Day 7 dashboard and analytics validation
 
 | Check | Observed result | Notes |

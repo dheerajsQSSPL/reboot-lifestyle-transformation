@@ -4,7 +4,7 @@ REBOOT is a planned 30-day lifestyle transformation platform focused on sustaina
 
 ## Current status
 
-The Day 7 vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, and a data-backed dashboard with bounded lifestyle analytics. Refresh tokens, CI, and deployment remain planned.
+The Day 8 vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, a data-backed dashboard with bounded lifestyle analytics, and an optional consent-based AI lifestyle coach. Refresh tokens, CI, and deployment remain planned.
 
 The project is time-boxed, so prioritize one working, safe, demonstrable user journey and essential quality checks over optional features.
 
@@ -113,3 +113,11 @@ REBOOT is intended for wellness education and habit support, not diagnosis or me
 ## License
 
 This project is licensed under the MIT License; see [LICENSE](LICENSE).
+
+## AI lifestyle coach
+
+`/coach` provides optional general wellness guidance, daily suggestions, and a progress explanation. The sole provider integration is OpenAI's Responses API. Configure `Llm__Provider=OpenAI`, `Llm__Model`, and `Llm__ApiKey` through secure environment configuration or .NET User Secrets; the API key stays server-side. With missing/placeholder configuration, the coach remains available with deterministic application guidance. `GET /api/coach/status` reports provider configuration, not a live health probe.
+
+Personalized external processing is off until the user explicitly enables it on the coach page. The consent screen describes the assessment fields, selected goals, active challenge summary, and bounded recent tracking aggregates that may be sent. The API records consent timestamp and policy version on the user row. Withdrawal prevents subsequent external context sharing. Chat text and responses are not persisted; the in-page conversation is cleared when the page is left. Without consent or provider availability, deterministic guidance is labeled as such. Medical and crisis requests are intercepted with supportive direction to qualified or immediate human support. See [AI coach API](docs/api/README.md), [ADR 0007](docs/architecture/decisions/0007-ai-coach-privacy-and-provider.md), and [AI safety notes](docs/ai-safety.md).
+
+An additive migration adds consent fields to `Users`; apply it only after confirming the configured connection targets the existing REBOOT database.

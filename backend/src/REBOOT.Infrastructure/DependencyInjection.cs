@@ -11,9 +11,11 @@ using REBOOT.Application.Assessments;
 using REBOOT.Application.Challenges;
 using REBOOT.Application.Tracking;
 using REBOOT.Application.Analytics;
+using REBOOT.Application.Coach;
 using REBOOT.Domain.Users;
 using REBOOT.Infrastructure.Persistence;
 using REBOOT.Infrastructure.Authentication;
+using REBOOT.Infrastructure.Coach;
 
 namespace REBOOT.Infrastructure;
 
@@ -47,6 +49,14 @@ public static class DependencyInjection
         services.AddScoped<IChallengeRepository, ChallengeRepository>();
         services.AddScoped<IDailyTrackingRepository, DailyTrackingRepository>();
         services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+        services.AddScoped<ICoachConsentRepository, CoachConsentRepository>();
+        services.Configure<LlmSettings>(configuration.GetSection(LlmSettings.SectionName));
+        services.AddHttpClient<OpenAiResponsesProvider>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(25);
+            client.MaxResponseContentBufferSize = 65_536;
+        });
+        services.AddScoped<ICoachProvider>(provider => provider.GetRequiredService<OpenAiResponsesProvider>());
         services.AddScoped<IPasswordHasher, AspNetPasswordHasher>();
         services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

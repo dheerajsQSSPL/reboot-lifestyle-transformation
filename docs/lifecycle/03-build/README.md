@@ -1,5 +1,11 @@
 # 03 — Build
 
+## 2026-12-10 — Day 8 AI lifestyle coach
+
+Implemented consent-gated coach flow in Clean Architecture: Application-owned context/provider/consent contracts, deterministic coach orchestration and safety handling; Infrastructure OpenAI Responses adapter and user-row consent repository; authenticated/rate-limited API; React coach page with disclosure, consent, chat, suggestions and progress explanation. Added an additive migration for consent metadata, OpenAI placeholder configuration, AI privacy/safety/ADR/API/setup documentation, and integration/provider tests. Context is topic-filtered, derived from current-user records, bounded to 7/30 UTC-day summaries, and excludes account identifiers. Conversation messages are not retained. The migration was generated but not applied because the configured database target was not verified.
+
+**Status:** Implemented and build/test validated; database migration is generated but unapplied, and live inference/browser testing were not performed.
+
 ## 2026-12-10 — Day 7 dashboard and analytics
 
 Implemented the application analytics DTOs and calculation service, a user/date-filtered EF repository, authenticated dashboard and overview endpoints, and responsive React dashboard/analytics pages. The dashboard uses the existing challenge progress contract; daily tracking remains independent. Periods are inclusive UTC calendar ranges, capped at 30 days; absent values remain null. No migration, package, or charting dependency was added. See [API formulas and query policy](../../api/README.md).

@@ -27,6 +27,12 @@ flowchart LR
 
 Dependencies point inward: Domain references no other REBOOT layer; Application points to Domain; Infrastructure implements application boundaries; API is the composition root.
 
+## Optional AI coach
+
+The coach is an optional Application use case. `LifestyleCoachService` orchestrates consent, message classification, bounded context preparation, provider calls, response checks, and deterministic fallback. `ICoachContextPreparer`, `ICoachConsentRepository`, and `ICoachProvider` are Application-owned boundaries. Infrastructure implements consent persistence and one typed OpenAI Responses API client. API owns authenticated routes, origin checks, input bounds and the fixed-window request limiter. React calls the API and never receives provider configuration.
+
+Consent columns are mapped on `User`; no personal chat transcript table exists. Queries reuse existing assessment, challenge, and analytics services, which scope reads by JWT-derived user ID. Context is summarized and topic-filtered before provider submission. See [ADR 0007](decisions/0007-ai-coach-privacy-and-provider.md) and [AI safety notes](../ai-safety.md).
+
 ## Authentication and persistence
 
 Email addresses are trimmed and normalized to uppercase before storage and lookup. SQL Server has a unique index on normalized `Users.Email`. Passwords are hashed by ASP.NET Core Identity's `PasswordHasher<User>`. The JWT includes subject, email, name, and token ID claims. Signature, issuer, audience, and lifetime are validated. Missing or weak signing configuration fails during service registration.

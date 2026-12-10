@@ -20,6 +20,19 @@ public sealed class User
     public string PasswordHash { get; private set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; private set; }
     public bool IsActive { get; private set; }
+    public bool LifestyleCoachConsentGranted { get; private set; }
+    public DateTimeOffset? LifestyleCoachConsentUpdatedAt { get; private set; }
+    public string? LifestyleCoachConsentPolicyVersion { get; private set; }
+
+    public void SetLifestyleCoachConsent(bool isGranted, DateTimeOffset updatedAt, string policyVersion)
+    {
+        if (string.IsNullOrWhiteSpace(policyVersion) || policyVersion.Length > 32)
+            throw new ArgumentException("A consent policy version is required.", nameof(policyVersion));
+
+        LifestyleCoachConsentGranted = isGranted;
+        LifestyleCoachConsentUpdatedAt = updatedAt;
+        LifestyleCoachConsentPolicyVersion = policyVersion;
+    }
 
     public static string NormalizeEmail(string email) => email.Trim().ToUpperInvariant();
 }

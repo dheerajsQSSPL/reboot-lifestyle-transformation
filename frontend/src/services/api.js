@@ -57,3 +57,12 @@ export const analyticsApi = {
   getDashboard: () => request('/api/dashboard/summary'),
   getOverview: (period = '7d') => request(`/api/analytics/overview?period=${encodeURIComponent(period)}`),
 }
+
+export const coachApi = {
+  getStatus: () => request('/api/coach/status'),
+  getConsent: () => request('/api/coach/consent'),
+  setConsent: (isGranted) => request('/api/coach/consent', { method: 'PUT', body: JSON.stringify({ isGranted }) }),
+  chat: (message) => request('/api/coach/chat', { method: 'POST', body: JSON.stringify({ message }) }),
+  getDailySuggestions: () => request('/api/coach/daily-suggestions'),
+  getProgressSummary: (period) => request('/api/coach/progress-summary', { method: 'POST', body: JSON.stringify({ period }) }),
+}
