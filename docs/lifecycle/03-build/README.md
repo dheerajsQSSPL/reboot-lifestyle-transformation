@@ -1,5 +1,9 @@
 # 03 — Build
 
+## 2026-12-10 — Day 7 dashboard and analytics
+
+Implemented the application analytics DTOs and calculation service, a user/date-filtered EF repository, authenticated dashboard and overview endpoints, and responsive React dashboard/analytics pages. The dashboard uses the existing challenge progress contract; daily tracking remains independent. Periods are inclusive UTC calendar ranges, capped at 30 days; absent values remain null. No migration, package, or charting dependency was added. See [API formulas and query policy](../../api/README.md).
+
 **Status:** In progress — Day 3 authentication, Day 4 assessment, and the Day 5 challenge vertical slice are implemented; deployment and later journeys remain pending.
 
 ## 2026-12-02 — Day 2 backend foundation

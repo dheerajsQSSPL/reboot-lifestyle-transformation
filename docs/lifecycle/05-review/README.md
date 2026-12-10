@@ -1,5 +1,9 @@
 # 05 — Review
 
+## 2026-12-10 — Dashboard and analytics source review
+
+The new analytics routes require authorization and derive ownership from the JWT; the EF tracking query and child queries filter the same user and inclusive date range. Period input is allowlisted and each returned range is bounded to 30 days. DTOs expose only summary values and daily points; no persistence entities or user ID are returned. Missing measurements use null, and activity/health summaries are labeled as recorded data rather than clinical scores. Challenge progress is sourced from the existing challenge response. No migration or package was introduced. Source review only; browser, keyboard, and assistive-technology review remain pending.
+
 **Status:** In progress — authentication, assessment ownership, and Day 5 challenge rules reviewed; interactive browser/accessibility review and deployment remain pending.
 
 Review the actual diff for correctness, security, data minimization, accessibility/usability, health safety, and consistency with project instructions. Record findings with severity, file or artifact, disposition, and evidence of any fix. Do not claim a review occurred until it has.

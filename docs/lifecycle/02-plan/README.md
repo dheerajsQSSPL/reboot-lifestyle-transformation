@@ -1,5 +1,16 @@
 # 02 — Plan
 
+## Day 7 — dashboard and lifestyle analytics
+
+**Status:** Implemented; validation recorded in [Test](../04-test/README.md).
+
+- Reuse the challenge service and `ChallengeResponse` progress rules; keep tracking independent from challenge-task completion.
+- Add an authenticated dashboard summary and one bounded analytics overview endpoint with `7d`, `30d`, and `challenge` periods.
+- Query only the JWT owner and selected inclusive UTC `DateOnly` range. Project tracking scalars and query activity/habit children only for those dates; no schema migration is needed.
+- Preserve null values for missing measurements, use explicit recorded-day counts, and make deterministic insights from observed values only.
+- Add a responsive dashboard and analytics view using native React/SVG/CSS without a chart package.
+- Acceptance: empty/partial data is represented without fabricated values; progress matches the existing challenge contract; invalid periods and anonymous access are rejected; another user's metrics are not returned; backend/frontend builds and the backend test suite are run.
+
 **Status:** In progress — Day 4 assessment baseline planned and implemented; broader journeys, hosting, and ship plan pending.
 
 ## Planning checklist

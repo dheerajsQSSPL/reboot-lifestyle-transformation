@@ -4,7 +4,7 @@ REBOOT is a planned 30-day lifestyle transformation platform focused on sustaina
 
 ## Current status
 
-The Day 6 vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, xUnit integration coverage, and a React/Vite/Tailwind user workflow. Refresh tokens, CI, and deployment remain planned.
+The Day 7 vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, and a data-backed dashboard with bounded lifestyle analytics. Refresh tokens, CI, and deployment remain planned.
 
 The project is time-boxed, so prioritize one working, safe, demonstrable user journey and essential quality checks over optional features.
 
@@ -90,6 +90,12 @@ For production, provide `ConnectionStrings__Reboot`, `Jwt__Issuer`, `Jwt__Audien
 ## Daily lifestyle tracking
 
 Authenticated users can log partial daily records at `/tracking`, whether or not they have an active challenge. Sleep duration/quality, meal count, fruit/vegetable inclusion, approximate water cups, recreational screen minutes, optional social-media minutes, bedtime screen-free status, multiple activity entries, and a fixed set of REBOOT habits are supported. Tracking does not mark challenge tasks complete. Dates follow the challenge's UTC calendar; water is an estimate in cups, not a prescribed target. Inputs are bounded and self-reported; the module does not diagnose or provide medical advice. See [tracking API and validation](docs/api/README.md) and [ADR 0006](docs/architecture/decisions/0006-daily-lifestyle-tracking.md).
+
+## Dashboard and lifestyle analytics
+
+After login, `/dashboard` summarizes the authenticated user's challenge progress, today's tasks, recent tracking and completions, and seven-day sleep, activity, nutrition logging, screen-time, and habit metrics. `/analytics` supports the last 7 UTC days, last 30 UTC days, and the latest challenge's 30-day UTC duration. `GET /api/dashboard/summary` and `GET /api/analytics/overview?period=7d|30d|challenge` return DTOs calculated from the signed-in user's saved records; the client does not send an owner ID. Ranges are bounded to at most 30 calendar days. See [analytics API and calculation rules](docs/api/README.md).
+
+Analytics averages include only dates with the corresponding recorded value. Activity totals include saved activity entries; absent activity is not counted as zero. Nutrition logging consistency means the percent of dates in the selected calendar range with at least one nutrition field recorded; it is not an adequacy score. Habit completion is completed saved entries divided by all saved habit entries. Empty dates remain unrecorded, and screen time means recreational screen use only. The analytics are descriptive wellness summaries, not clinical assessments.
 
 ## Documentation
 

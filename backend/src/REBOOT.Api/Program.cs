@@ -3,6 +3,7 @@ using REBOOT.Application.Authentication;
 using REBOOT.Application.Assessments;
 using REBOOT.Application.Challenges;
 using REBOOT.Application.Tracking;
+using REBOOT.Application.Analytics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,7 @@ builder.Services.AddScoped<AuthenticationService>();
 builder.Services.AddScoped<LifestyleAssessmentService>();
 builder.Services.AddScoped<ChallengeService>();
 builder.Services.AddScoped<DailyTrackingService>();
+builder.Services.AddScoped<AnalyticsService>();
 builder.Services.AddSingleton<IChallengeTaskGenerator, ChallengeTaskGenerator>();
 builder.Services.AddSingleton(TimeProvider.System);
 

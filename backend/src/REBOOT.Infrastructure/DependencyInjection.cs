@@ -10,6 +10,7 @@ using REBOOT.Application.Authentication;
 using REBOOT.Application.Assessments;
 using REBOOT.Application.Challenges;
 using REBOOT.Application.Tracking;
+using REBOOT.Application.Analytics;
 using REBOOT.Domain.Users;
 using REBOOT.Infrastructure.Persistence;
 using REBOOT.Infrastructure.Authentication;
@@ -45,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<ILifestyleAssessmentRepository, LifestyleAssessmentRepository>();
         services.AddScoped<IChallengeRepository, ChallengeRepository>();
         services.AddScoped<IDailyTrackingRepository, DailyTrackingRepository>();
+        services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
         services.AddScoped<IPasswordHasher, AspNetPasswordHasher>();
         services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

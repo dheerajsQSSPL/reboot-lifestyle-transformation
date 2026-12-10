@@ -52,3 +52,8 @@ export const trackingApi = {
   removeActivity: (date, activityId) => request(`/api/tracking/${encodeURIComponent(date)}/activities/${activityId}`, { method: 'DELETE' }),
   setHabit: (date, code, isCompleted) => request(`/api/tracking/${encodeURIComponent(date)}/habits/${encodeURIComponent(code)}`, { method: 'PUT', body: JSON.stringify({ isCompleted }) }),
 }
+
+export const analyticsApi = {
+  getDashboard: () => request('/api/dashboard/summary'),
+  getOverview: (period = '7d') => request(`/api/analytics/overview?period=${encodeURIComponent(period)}`),
+}

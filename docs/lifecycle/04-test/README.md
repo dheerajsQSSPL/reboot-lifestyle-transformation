@@ -1,5 +1,16 @@
 # 04 — Test
 
+## 2026-12-10 — Day 7 dashboard and analytics validation
+
+| Check | Observed result | Notes |
+|---|---|---|
+| `dotnet build backend/REBOOT.sln --no-restore --verbosity minimal -m:1` | Passed; 0 warnings, 0 errors | Includes new API, repository, and integration tests. |
+| `dotnet test backend/REBOOT.sln --no-build --no-restore --verbosity minimal -m:1` | Failed before discovery; exit 5, zero tests | The configured Microsoft Testing Platform integration did not start xUnit. |
+| `dotnet backend/tests/REBOOT.Tests/bin/Debug/net10.0/REBOOT.Tests.dll -noLogo -reporter default` | Passed; 30 total, 30 passed, 0 failed/skipped | Direct xUnit v3 runner. Data Protection emitted access-denied diagnostics; assertions passed. |
+| `npm run build` in `frontend/` | Passed | Vite production build. |
+| Frontend automated tests | Not run | No frontend test runner is configured. |
+| Browser/accessibility review | Not performed | Build only; no browser behavior is claimed. |
+
 **Status:** In progress — authentication and Day 4 assessment checks pass; production, full authenticated browser, and accessibility validation remain pending.
 
 Record actual test commands, environment, result, date, and unresolved failures. Never record a planned command as a passing result.
