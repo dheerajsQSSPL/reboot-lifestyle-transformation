@@ -48,15 +48,14 @@ The current project includes migrations for users, assessments, challenges, dail
 
 ## Start the backend
 
-The HTTPS launch profile listens at `https://localhost:7212`. The cookie authentication flow requires HTTPS:
+The HTTPS launch profile listens at `https://localhost:7212`. The cookie authentication flow requires HTTPS. Trust the standard local .NET development certificate:
 
 ```powershell
 dotnet dev-certs https --trust
-dotnet dev-certs https --export-path frontend/localhost.pfx --format PFX --no-password
 dotnet run --project backend/src/REBOOT.Api/REBOOT.Api.csproj --launch-profile https
 ```
 
-The exported PFX is local development material, ignored by Git, and must not be committed. In Development, Swagger UI is at `https://localhost:7212/swagger`; `GET /api/health` only reports process health and does not probe SQL Server.
+In Development, Swagger UI is at `https://localhost:7212/swagger`; `GET /api/health` only reports process health and does not probe SQL Server.
 
 ## Start the frontend
 
@@ -65,11 +64,20 @@ In a second PowerShell terminal from the repository root:
 ```powershell
 Copy-Item frontend/.env.example frontend/.env
 Set-Location frontend
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$randomBytes = New-Object byte[] 32
+$rng.GetBytes($randomBytes)
+$httpsPfxPassphrase = [Convert]::ToBase64String($randomBytes)
+$rng.Dispose()
+dotnet dev-certs https --export-path localhost.pfx --password $httpsPfxPassphrase
+if ($LASTEXITCODE -ne 0) { Remove-Variable httpsPfxPassphrase; throw 'Local HTTPS certificate export failed.' }
+Add-Content .env "REBOOT_LOCAL_HTTPS_PFX_PASSPHRASE=$httpsPfxPassphrase"
+Remove-Variable httpsPfxPassphrase
 npm ci
 npm run dev
 ```
 
-Vite serves HTTPS at `https://localhost:5173` when the PFX path in `.env` is present. `VITE_API_BASE_URL` must match the API HTTPS origin. Vite environment values prefixed with `VITE_` are exposed to browser code; never put credentials or secrets in them.
+The exported PFX and its random passphrase in ignored `.env` are local development material; do not commit them. Vite serves HTTPS at `https://localhost:5173` when the PFX file exists at the configured path. If the path is configured but the file is missing, Vite warns and starts the UI over HTTP instead of crashing. This fallback is for viewing the frontend only: REBOOT login and authenticated API actions require HTTPS and will not work until the certificate is exported. `VITE_API_BASE_URL` must match the API HTTPS origin. Vite exposes only `VITE_`-prefixed values to browser code; keep the certificate passphrase unprefixed.
 
 ## Tests and production build
 

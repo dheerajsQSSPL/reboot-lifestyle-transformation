@@ -55,7 +55,6 @@ Run the API over HTTPS (the authentication cookie is Secure):
 
 ```powershell
 dotnet dev-certs https --trust
-dotnet dev-certs https --export-path frontend/localhost.pfx --format PFX --no-password
 dotnet run --project backend/src/REBOOT.Api/REBOOT.Api.csproj --launch-profile https
 ```
 
@@ -72,7 +71,7 @@ npm ci
 npm run dev
 ```
 
-Run the certificate export command from the backend setup before starting Vite. The PFX is a local development certificate and is ignored by Git. Vite reads its path from `VITE_HTTPS_PFX_PATH`. `VITE_API_BASE_URL` points to the API HTTPS origin and defaults in `.env.example` to the local HTTPS profile. Keep the URL aligned with the API launch profile. The API allows only configured CORS origins; Development allows `https://localhost:5173`.
+The frontend setup guide creates the encrypted local PFX after copying `.env.example`; the PFX and its unprefixed passphrase are ignored by Git. If the PFX is missing, Vite warns and starts HTTP so the frontend can still be viewed; login and authenticated API actions require HTTPS. Vite reads its path from `VITE_HTTPS_PFX_PATH`. `VITE_API_BASE_URL` points to the API HTTPS origin and defaults in `.env.example` to the local HTTPS profile. Keep the URL aligned with the API launch profile. The API allows only configured CORS origins; Development allows `https://localhost:5173`.
 
 The browser receives the JWT only as an HttpOnly, Secure, SameSite=Strict cookie. The React app uses `fetch` with credentials and stores only the safe user profile in memory. It does not store tokens in `localStorage`. This limits direct token access from JavaScript; XSS can still perform authenticated actions. See [ADR 0003](docs/architecture/decisions/0003-authentication-and-token-storage.md).
 
