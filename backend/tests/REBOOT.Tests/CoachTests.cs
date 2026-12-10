@@ -278,7 +278,8 @@ public sealed class CoachApiFactory : WebApplicationFactory<Program>
         {
             ["Jwt:SigningKey"] = _signingKey,
             ["Jwt:Issuer"] = "REBOOT.CoachTests",
-            ["Jwt:Audience"] = "REBOOT.CoachTests.Frontend"
+            ["Jwt:Audience"] = "REBOOT.CoachTests.Frontend",
+            ["Jwt:LifetimeMinutes"] = "30"
         }));
         builder.ConfigureTestServices(services =>
         {

@@ -1,5 +1,19 @@
 # 04 — Test
 
+## 2026-12-10 — CI JWT test-host configuration
+
+The project-owner-provided GitHub Actions log showed 35 API tests failing during `WebApplicationFactory` startup because the test JWT configuration was rejected. The shared API test factory and the coach API factory supplied a test signing key, issuer, and audience but left `Jwt:LifetimeMinutes` dependent on environment configuration. Both factories now supply a test-only 30-minute lifetime explicitly; production JWT validation is unchanged.
+
+| Check | Observed result |
+|---|---|
+| `dotnet build backend/REBOOT.sln --configuration Release --no-restore --verbosity minimal -m:1` | Passed; 0 errors. Two NU1902 advisory warnings for `Microsoft.Extensions.Identity.Core` 10.0.0. |
+| `dotnet test backend/REBOOT.sln --configuration Release --no-build --no-restore --verbosity normal` | Passed with host permissions; 45 total, 45 passed, 0 failed, 0 skipped. |
+| `dotnet backend/tests/REBOOT.Tests/bin/Release/net10.0/REBOOT.Tests.dll` | Passed with the direct xUnit v3 runner; 45 total, 45 passed, 0 failed, 0 skipped. |
+| Restricted `dotnet test ... --verbosity minimal` attempt | Did not execute tests; Microsoft Testing Platform exited before discovery with a named-pipe `UnauthorizedAccessException` (0 tests). |
+| GitHub Actions rerun | Not observed. The test configuration fix is prepared locally; hosted CI must be rerun to confirm it. |
+
+The test factories now declare all JWT fields needed to start independently of developer secrets or other environment-specific configuration. No production secrets or database settings are used by the tests.
+
 ## 2026-12-10 — Day 10 documentation and CI validation
 
 | Check | Observed result |

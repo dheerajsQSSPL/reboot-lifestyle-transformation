@@ -11,5 +11,6 @@ No deployment workflow is configured because hosting and deployment secrets are 
 | Date | Workflow / trigger | Checks or action | Observed result |
 |---|---|---|---|
 | 2026-12-10 | `.github/workflows/ci.yml`; `push` to `main`, `pull_request` targeting `main`, manual dispatch | Backend restore/build/full test; frontend `npm ci` and production build | Configured; matching backend Release build/test and frontend install/build passed locally. GitHub-hosted run not observed. See [04 — Test](../04-test/README.md). |
+| 2026-12-10 | Project-owner-provided GitHub Actions failure log | 35 backend tests failed while API test hosts validated JWT configuration; test factories now set the JWT lifetime explicitly | Local Release build and direct xUnit runner pass; hosted rerun pending. See [04 — Test](../04-test/README.md). |
 
 Record workflow paths and links to actual runs. Never record a green run without checking it.

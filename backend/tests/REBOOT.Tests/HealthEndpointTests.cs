@@ -78,7 +78,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             {
                 ["Jwt:SigningKey"] = TestSigningKey,
                 ["Jwt:Issuer"] = "REBOOT.Tests",
-                ["Jwt:Audience"] = "REBOOT.Tests.Frontend"
+                ["Jwt:Audience"] = "REBOOT.Tests.Frontend",
+                ["Jwt:LifetimeMinutes"] = "30"
             }));
         builder.ConfigureServices(ConfigureTestServices);
         builder.ConfigureTestServices(services =>
