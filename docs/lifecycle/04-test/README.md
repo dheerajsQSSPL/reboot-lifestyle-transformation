@@ -50,3 +50,19 @@ The sandbox blocks the .NET solution build/test runner's SDK resolver and named-
 | `git diff --cached --check` | Passed, no whitespace errors | Ran after staging the combined Day 3–5 changes; Git emitted only line-ending conversion warnings during `git add`. |
 
 The smoke began with zero Users and LifestyleAssessments. It removed only its uniquely identified disposable user; cascaded assessment/challenge data belonged to that account. No credentials, token, cookie, or hash were recorded in evidence.
+
+## 2026-12-10 — Day 6 daily lifestyle tracking validation
+
+| Check | Observed result | Notes |
+|---|---|---|
+| `dotnet build backend/REBOOT.sln --no-restore --verbosity minimal -m:1` | Passed, 0 warnings and 0 errors | All five backend projects built after the tracking repository/test fixes. |
+| `dotnet test backend/REBOOT.sln --no-build --no-restore --verbosity minimal -m:1` | Failed before test discovery (exit 5; zero tests) | The configured Microsoft Testing Platform runner integration did not start xUnit in this environment. |
+| `dotnet backend/tests/REBOOT.Tests/bin/Debug/net10.0/REBOOT.Tests.dll -noLogo -reporter default` | Passed: 27 total, 27 passed, 0 failed, 0 skipped | Direct xUnit v3 runner used; test-host Data Protection emitted access-denied diagnostics, unrelated to test assertions. |
+| `npm run build` in `frontend/` | Passed | Vite 7.3.8 transformed 53 modules and produced production assets. |
+| EF migration `20261210052444_AddDailyLifestyleTracking` | Applied successfully to configured `REBOOT` | Additive table/FK/index/check-constraint statements executed; migration history query lists it as applied. EF tool 10.0.13 warned runtime is 10.0.15. |
+| SQL schema verification | Passed | Confirmed all three tracking tables, required foreign keys, unique indexes, and migration history on `REBOOT`. |
+| SQL-backed API smoke | Passed; disposable account removed | Registration `201`, login `200`, anonymous tracking `401`, measurement/activity/habit write and readback, `/api/auth/me` `200`, logout `204` with expired cookie, post-logout anonymous `401`. SQL confirmed one matching account with a non-empty stored password hash; exactly that synthetic account and its dependent tracking data were deleted and absence checked. Secure cookie was manually replayed by the HTTP test client. |
+| Browser smoke | Not performed | Production bundle was built; no interactive browser behavior or Secure-cookie transport is claimed. |
+| `git diff --check` | Passed | No whitespace errors; Git reported only expected LF-to-CRLF working-copy notices. |
+
+The API smoke initially hit a local socket restriction when the API and HTTP client ran in separate sandbox contexts. Running the temporary API and client together with the approved REBOOT SQL operation succeeded. HTTPS developer certificate was unavailable, so this verifies API/database behavior only; it does not verify browser cookie behavior. No CakeStudio or other database was accessed.

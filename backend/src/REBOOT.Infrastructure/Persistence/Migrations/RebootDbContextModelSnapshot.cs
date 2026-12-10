@@ -247,6 +247,125 @@ namespace REBOOT.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("REBOOT.Domain.Tracking.ActivityEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActivityType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("DailyTrackingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Intensity")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DailyTrackingId");
+
+                    b.ToTable("ActivityEntries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ActivityEntries_Duration", "[DurationMinutes] BETWEEN 1 AND 600");
+                        });
+                });
+
+            modelBuilder.Entity("REBOOT.Domain.Tracking.DailyHabitEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("DailyTrackingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HabitCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DailyTrackingId", "HabitCode")
+                        .IsUnique();
+
+                    b.ToTable("DailyHabitEntries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DailyHabitEntries_Code", "[HabitCode] IN ('morning_routine','walking','reading','screen_free','relaxation','bedtime_routine')");
+                        });
+                });
+
+            modelBuilder.Entity("REBOOT.Domain.Tracking.DailyTracking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool?>("FruitVegetablesIncluded")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MealsRecorded")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RecreationalScreenTimeMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("ScreenFreeBeforeBed")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("SleepDurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SleepQuality")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<int?>("SocialMediaTimeMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("TrackingDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("WaterCupsEstimate")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "TrackingDate")
+                        .IsUnique();
+
+                    b.ToTable("DailyTrackings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DailyTrackings_Ranges", "([SleepDurationMinutes] IS NULL OR [SleepDurationMinutes] BETWEEN 0 AND 1440) AND ([MealsRecorded] IS NULL OR [MealsRecorded] BETWEEN 0 AND 12) AND ([WaterCupsEstimate] IS NULL OR [WaterCupsEstimate] BETWEEN 0 AND 24) AND ([RecreationalScreenTimeMinutes] IS NULL OR [RecreationalScreenTimeMinutes] BETWEEN 0 AND 1080) AND ([SocialMediaTimeMinutes] IS NULL OR [SocialMediaTimeMinutes] BETWEEN 0 AND 1080)");
+                        });
+                });
+
             modelBuilder.Entity("REBOOT.Domain.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -318,6 +437,33 @@ namespace REBOOT.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("REBOOT.Domain.Tracking.ActivityEntry", b =>
+                {
+                    b.HasOne("REBOOT.Domain.Tracking.DailyTracking", null)
+                        .WithMany("Activities")
+                        .HasForeignKey("DailyTrackingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("REBOOT.Domain.Tracking.DailyHabitEntry", b =>
+                {
+                    b.HasOne("REBOOT.Domain.Tracking.DailyTracking", null)
+                        .WithMany("Habits")
+                        .HasForeignKey("DailyTrackingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("REBOOT.Domain.Tracking.DailyTracking", b =>
+                {
+                    b.HasOne("REBOOT.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("REBOOT.Domain.Challenges.Challenge", b =>
                 {
                     b.Navigation("Days");
@@ -326,6 +472,13 @@ namespace REBOOT.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("REBOOT.Domain.Challenges.ChallengeDay", b =>
                 {
                     b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("REBOOT.Domain.Tracking.DailyTracking", b =>
+                {
+                    b.Navigation("Activities");
+
+                    b.Navigation("Habits");
                 });
 #pragma warning restore 612, 618
         }

@@ -18,8 +18,9 @@ flowchart LR
 - **Domain** owns the `User` entity and email normalization.
 - **Domain** owns the `User` and `LifestyleAssessment` entities.
 - **Domain** also owns the challenge aggregate, challenge days/tasks, phases, completion transitions, and aggregate invariants.
-- **Application** owns authentication, assessment, and challenge use cases; answer/task validation; DTOs; and persistence/security interfaces. Challenge templates and deterministic assessment-to-task rules live here, without LLM dependencies.
-- **Infrastructure** implements EF Core persistence for users, assessments, and challenges, ASP.NET Core Identity password hashing, and signed JWT issuance and validation.
+- **Domain** owns the `DailyTracking` record, activity entries, the fixed habit catalog, and validation invariants for daily logging.
+- **Application** owns authentication, assessment, challenge, and daily tracking use cases; boundary validation; DTOs; and persistence/security interfaces. Challenge templates and deterministic assessment-to-task rules live here, without LLM dependencies.
+- **Infrastructure** implements EF Core persistence for users, assessments, challenges, and daily tracking, ASP.NET Core Identity password hashing, and signed JWT issuance and validation.
 - **API** owns HTTP validation and mapping, cookie behavior, authentication/authorization middleware, CORS, request-origin checks, and startup composition.
 - **Frontend** owns React routes, the six-step assessment state, summary rendering, API calls, and authenticated UI state. It never reads or stores the JWT itself.
 - **Tests** run HTTP integration coverage against the API and EF Core in-memory persistence; they do not connect to SQL Server.
@@ -42,6 +43,10 @@ Each account has one `LifestyleAssessment` row with a required foreign key to `U
 
 `Challenge` owns exactly 30 `ChallengeDay` values; each day owns two `ChallengeTask` instances generated from reusable deterministic templates. SQL Server persists `Challenges`, `ChallengeDays`, and `ChallengeTasks` with cascading owner/aggregate foreign keys, unique day numbers and task sort order, a partial unique active-challenge-per-user index, and date/number/order constraints. Application reads always include the JWT user ID filter. Start uses the saved assessment, fixed category rotation and selected-goal rotation; no LLM or clinical scoring is involved. Dates use the UTC calendar date and `EndDate = StartDate + 29 days`. A day is complete when all its tasks are complete; overall percentage uses task counts. See [ADR 0005](decisions/0005-challenge-engine.md).
 
+## Daily tracking
+
+`DailyTracking` is an optional user-owned UTC date record, unique by `(UserId, TrackingDate)`. Nullable measurement columns support partial logging; separate `ActivityEntry` and `DailyHabitEntry` children support multiple activities and one entry per predefined habit/day. Tracking has a user FK but intentionally no challenge-day FK, so it works without an active challenge and cannot update `ChallengeTask` completion. SQL Server range/code constraints complement Application and Domain validation. Updates to today's measurements are partial; historical dates can be reviewed, and activity/habit entries can be changed on any non-future tracking date. Dates use `DateOnly` and UTC calendar boundaries; user-specific time zones are a future enhancement. See [ADR 0006](decisions/0006-daily-lifestyle-tracking.md).
+
 ## Configuration
 
 - Local database connection: .NET User Secrets (`ConnectionStrings:Reboot`).
@@ -57,3 +62,5 @@ See [root setup](../../README.md) for exact commands.
 - [ADR 0002: backend foundation](decisions/0002-backend-foundation.md)
 - [ADR 0003: authentication and token storage](decisions/0003-authentication-and-token-storage.md)
 - [ADR 0004: lifestyle assessment storage and retakes](decisions/0004-lifestyle-assessment.md)
+- [ADR 0005: deterministic personalized challenge engine](decisions/0005-challenge-engine.md)
+- [ADR 0006: daily lifestyle tracking](decisions/0006-daily-lifestyle-tracking.md)

@@ -40,3 +40,11 @@ Record decision, date, context, chosen option, alternatives considered, and cons
 - Personalization: deterministic balanced task rotation plus reported-answer variations and rotated selected-goal prompts; no LLM, clinical score, or predicted outcome.
 - Progress: a day is complete when both tasks are complete; percent is completed tasks divided by 60. Challenge completion requires the end date and every task.
 - Date policy, task ownership, missed/future task handling, and heuristic limitations are recorded in [ADR 0005](../../architecture/decisions/0005-challenge-engine.md).
+
+## 2026-12-10 — Day 6 lifestyle tracking
+
+- Acceptance: authenticated users can create partial UTC-date records, add/remove multiple supported activities, set/undo fixed REBOOT habits, review their own history, and never change challenge-task progress by logging measurements.
+- Data: one `DailyTracking` per user/date, optional category fields, repeatable activity children, and at most one child entry per supported habit/day. Dates follow the existing UTC challenge calendar; user time zones are deferred.
+- Validation: bounded sleep, activity duration, meal count, cup-estimated water, screen minutes, enum values, date format, and habit codes; future dates are rejected. No free text or clinical scores.
+- API/UI: owner derived from JWT subject; cookie-authenticated, origin-checked write routes; responsive `/tracking` experience with summary/history and accessible labeled inputs.
+- Data model and UTC rationale: [ADR 0006](../../architecture/decisions/0006-daily-lifestyle-tracking.md); endpoint and accepted-value details: [API guide](../../api/README.md).

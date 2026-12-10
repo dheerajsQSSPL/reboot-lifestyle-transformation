@@ -4,6 +4,7 @@ using System.Text.Json;
 using REBOOT.Domain.Assessments;
 using REBOOT.Domain.Users;
 using REBOOT.Domain.Challenges;
+using REBOOT.Domain.Tracking;
 
 namespace REBOOT.Infrastructure.Persistence;
 
@@ -15,6 +16,9 @@ public sealed class RebootDbContext(DbContextOptions<RebootDbContext> options) :
     public DbSet<User> Users => Set<User>();
     public DbSet<LifestyleAssessment> LifestyleAssessments => Set<LifestyleAssessment>();
     public DbSet<Challenge> Challenges => Set<Challenge>();
+    public DbSet<DailyTracking> DailyTrackings => Set<DailyTracking>();
+    public DbSet<ActivityEntry> ActivityEntries => Set<ActivityEntry>();
+    public DbSet<DailyHabitEntry> DailyHabitEntries => Set<DailyHabitEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -100,6 +104,39 @@ public sealed class RebootDbContext(DbContextOptions<RebootDbContext> options) :
             entity.Property(task => task.Title).HasMaxLength(100).IsRequired();
             entity.Property(task => task.Description).HasMaxLength(500).IsRequired();
             entity.HasIndex(task => new { task.ChallengeDayId, task.SortOrder }).IsUnique();
+        });
+        modelBuilder.Entity<DailyTracking>(entity =>
+        {
+            entity.ToTable("DailyTrackings", table => table.HasCheckConstraint("CK_DailyTrackings_Ranges",
+                "([SleepDurationMinutes] IS NULL OR [SleepDurationMinutes] BETWEEN 0 AND 1440) AND " +
+                "([MealsRecorded] IS NULL OR [MealsRecorded] BETWEEN 0 AND 12) AND " +
+                "([WaterCupsEstimate] IS NULL OR [WaterCupsEstimate] BETWEEN 0 AND 24) AND " +
+                "([RecreationalScreenTimeMinutes] IS NULL OR [RecreationalScreenTimeMinutes] BETWEEN 0 AND 1080) AND " +
+                "([SocialMediaTimeMinutes] IS NULL OR [SocialMediaTimeMinutes] BETWEEN 0 AND 1080)"));
+            entity.HasKey(record => record.Id);
+            entity.HasOne<User>().WithMany().HasForeignKey(record => record.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(record => record.Activities).WithOne().HasForeignKey(activity => activity.DailyTrackingId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(record => record.Habits).WithOne().HasForeignKey(habit => habit.DailyTrackingId).OnDelete(DeleteBehavior.Cascade);
+            entity.Property(record => record.TrackingDate).HasColumnType("date").IsRequired();
+            entity.Property(record => record.SleepQuality).HasConversion<string>().HasMaxLength(16);
+            entity.HasIndex(record => new { record.UserId, record.TrackingDate }).IsUnique();
+        });
+        modelBuilder.Entity<ActivityEntry>(entity =>
+        {
+            entity.ToTable("ActivityEntries", table => table.HasCheckConstraint("CK_ActivityEntries_Duration", "[DurationMinutes] BETWEEN 1 AND 600"));
+            entity.HasKey(activity => activity.Id);
+            entity.Property(activity => activity.ActivityType).HasConversion<string>().HasMaxLength(32).IsRequired();
+            entity.Property(activity => activity.Intensity).HasConversion<string>().HasMaxLength(16);
+            entity.Property(activity => activity.CreatedAt).IsRequired();
+            entity.HasIndex(activity => activity.DailyTrackingId);
+        });
+        modelBuilder.Entity<DailyHabitEntry>(entity =>
+        {
+            entity.ToTable("DailyHabitEntries", table => table.HasCheckConstraint("CK_DailyHabitEntries_Code",
+                "[HabitCode] IN ('morning_routine','walking','reading','screen_free','relaxation','bedtime_routine')"));
+            entity.HasKey(habit => habit.Id);
+            entity.Property(habit => habit.HabitCode).HasMaxLength(32).IsRequired();
+            entity.HasIndex(habit => new { habit.DailyTrackingId, habit.HabitCode }).IsUnique();
         });
     }
 }

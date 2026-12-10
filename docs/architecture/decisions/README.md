@@ -7,3 +7,4 @@ Store concise Architecture Decision Records here. Number records in sequence (`0
 - [ADR 0003: authentication and token storage](0003-authentication-and-token-storage.md)
 - [ADR 0004: lifestyle assessment storage and retakes](0004-lifestyle-assessment.md)
 - [ADR 0005: deterministic personalized challenge engine](0005-challenge-engine.md)
+- [ADR 0006: daily lifestyle tracking](0006-daily-lifestyle-tracking.md)

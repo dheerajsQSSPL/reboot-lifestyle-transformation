@@ -27,7 +27,7 @@ export function Dashboard() {
         <p>Progress isn’t a straight line. Today is simply a new place to begin.</p>
       </section>
       <section className="focus-card">
-        <div><p className="eyebrow">A gentle place to start</p><h2>Build your 30-day challenge</h2><p>Start with your baseline, then explore a balanced plan shaped by the routines and goals you shared.</p><Link className="primary-button dashboard-assessment-link" to="/challenge">Open your challenge <span aria-hidden="true">→</span></Link><p><Link className="text-button" to="/assessment">Review lifestyle assessment</Link></p></div>
+        <div><p className="eyebrow">A gentle place to start</p><h2>Build your 30-day challenge</h2><p>Start with your baseline, then explore a balanced plan shaped by the routines and goals you shared.</p><Link className="primary-button dashboard-assessment-link" to="/challenge">Open your challenge <span aria-hidden="true">→</span></Link><p><Link className="text-button" to="/tracking">Log today's lifestyle</Link></p><p><Link className="text-button" to="/assessment">Review lifestyle assessment</Link></p></div>
         <div className="focus-mark" aria-hidden="true">✳</div>
       </section>
       <section className="areas-section">

@@ -41,3 +41,14 @@ export const challengeApi = {
   start: () => request('/api/challenges/start', { method: 'POST' }),
   setTaskCompletion: (taskId, isCompleted) => request(`/api/challenges/tasks/${taskId}/completion`, { method: 'PATCH', body: JSON.stringify({ isCompleted }) }),
 }
+
+export const trackingApi = {
+  getToday: () => request('/api/tracking/today'),
+  getDate: (date) => request(`/api/tracking/${encodeURIComponent(date)}`, {}, { notFoundAsNull: true }),
+  getHistory: (page = 1, pageSize = 20) => request(`/api/tracking/history?page=${page}&pageSize=${pageSize}`),
+  getHabits: () => request('/api/tracking/habits'),
+  patchToday: (changes) => request('/api/tracking/today', { method: 'PATCH', body: JSON.stringify(changes) }),
+  addActivity: (date, entry) => request(`/api/tracking/${encodeURIComponent(date)}/activities`, { method: 'POST', body: JSON.stringify(entry) }),
+  removeActivity: (date, activityId) => request(`/api/tracking/${encodeURIComponent(date)}/activities/${activityId}`, { method: 'DELETE' }),
+  setHabit: (date, code, isCompleted) => request(`/api/tracking/${encodeURIComponent(date)}/habits/${encodeURIComponent(code)}`, { method: 'PUT', body: JSON.stringify({ isCompleted }) }),
+}

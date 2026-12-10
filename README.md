@@ -4,7 +4,7 @@ REBOOT is a planned 30-day lifestyle transformation platform focused on sustaina
 
 ## Current status
 
-The Day 4 vertical slice includes backend email/password authentication, a SQL Server-backed lifestyle baseline assessment, cookie-based JWT authentication, xUnit integration coverage, and a React/Vite/Tailwind login, registration, protected dashboard, questionnaire, and descriptive summary. Further lifestyle workflows, refresh tokens, CI, and deployment remain planned.
+The Day 6 vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, xUnit integration coverage, and a React/Vite/Tailwind user workflow. Refresh tokens, CI, and deployment remain planned.
 
 The project is time-boxed, so prioritize one working, safe, demonstrable user journey and essential quality checks over optional features.
 
@@ -23,6 +23,8 @@ dotnet restore backend/REBOOT.sln
 dotnet build backend/REBOOT.sln
 dotnet test backend/REBOOT.sln
 ```
+
+If the configured Microsoft Testing Platform integration exits before xUnit discovery (previously observed as exit code 5 with zero tests in this environment), use the project's direct xUnit v3 runner after a build: `dotnet backend/tests/REBOOT.Tests/bin/Debug/net10.0/REBOOT.Tests.dll -noLogo -reporter default`.
 
 The root `global.json` selects Microsoft Testing Platform for `dotnet test` with the .NET 10 SDK. Configure local values through .NET User Secrets; never put actual values in source control. The configured database name must be `REBOOT` before applying a migration.
 
@@ -84,6 +86,10 @@ The baseline records self-reported sleep, activity, meal routines, recreational 
 After saving an assessment, start a challenge at `/challenge`. It creates exactly 30 UTC-dated days with two beginner-friendly tasks per day, personalized through deterministic rules and selected goals. The four phases are Awareness (days 1–7), Reset (8–14), Strengthen (15–21), and Sustain (22–30). The challenge page shows progress and all days; users can complete or undo tasks for today and missed days. Future tasks are locked. A day is complete when all its tasks are complete, and overall progress is completed tasks divided by all tasks. A challenge completes after its end date only when all tasks are complete. See the [API guide](docs/api/README.md) and [ADR 0005](docs/architecture/decisions/0005-challenge-engine.md) for rules and limitations.
 
 For production, provide `ConnectionStrings__Reboot`, `Jwt__Issuer`, `Jwt__Audience`, `Jwt__SigningKey`, and the allowed frontend origin(s) using the hosting provider's secure configuration. `appsettings.Production.json` has an empty CORS allowlist by default. Never put actual credentials in committed settings or `.env.example`.
+
+## Daily lifestyle tracking
+
+Authenticated users can log partial daily records at `/tracking`, whether or not they have an active challenge. Sleep duration/quality, meal count, fruit/vegetable inclusion, approximate water cups, recreational screen minutes, optional social-media minutes, bedtime screen-free status, multiple activity entries, and a fixed set of REBOOT habits are supported. Tracking does not mark challenge tasks complete. Dates follow the challenge's UTC calendar; water is an estimate in cups, not a prescribed target. Inputs are bounded and self-reported; the module does not diagnose or provide medical advice. See [tracking API and validation](docs/api/README.md) and [ADR 0006](docs/architecture/decisions/0006-daily-lifestyle-tracking.md).
 
 ## Documentation
 

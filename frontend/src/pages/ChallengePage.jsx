@@ -44,7 +44,7 @@ export function ChallengePage() {
   if (loading) return <main className="challenge-shell"><p role="status">Loading your challenge…</p></main>
   const day = challenge?.days.find(item => item.dayNumber === selectedDay)
   return <main className="challenge-shell">
-    <header className="challenge-header"><Link className="wordmark" to="/dashboard"><span className="wordmark-icon">R</span> REBOOT</Link><Link className="text-button" to="/dashboard">Dashboard</Link></header>
+    <header className="challenge-header"><Link className="wordmark" to="/dashboard"><span className="wordmark-icon">R</span> REBOOT</Link><nav aria-label="Main navigation"><Link className="text-button" to="/tracking">Daily tracking</Link> <Link className="text-button" to="/dashboard">Dashboard</Link></nav></header>
     <section className="challenge-heading"><p className="eyebrow">Your 30-day journey</p><h1>{challenge ? (challenge.status === 'Completed' ? 'You completed your challenge.' : 'Small steps, built around you.') : 'A challenge shaped around you.'}</h1><p>Personalized from your saved lifestyle assessment and chosen goals. These are gentle habit prompts for wellbeing education, not medical advice or a promise of health outcomes.</p></section>
     {error && <p className="challenge-error" role="alert">{error}</p>}
     {!challenge && !hasAssessment && <section className="challenge-empty"><h2>Start with your baseline</h2><p>Complete your lifestyle assessment so your challenge can reflect your routines and goals.</p><Link className="primary-button" to="/assessment">Complete assessment <span aria-hidden="true">→</span></Link></section>}

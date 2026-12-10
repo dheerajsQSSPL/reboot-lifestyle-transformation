@@ -50,4 +50,14 @@ See [04 — Test](../04-test/README.md) for exact build, test, migration, databa
 - Added and applied additive migration `20261210044138_AddPersonalizedChallenges` to the verified REBOOT database. Updated setup/API/architecture/ADR/lifecycle documentation.
 - Date policy is UTC. Past tasks allow catch-up; future tasks cannot be changed. See [ADR 0005](../../architecture/decisions/0005-challenge-engine.md) for thresholds and limitations.
 
+## 2026-12-10 — Day 6 daily lifestyle tracking
+
+- Added Domain tracking entities and a fixed habit catalog; Application contracts, validation, service, and repository boundary; Infrastructure EF mappings/repository; and authenticated tracking controller routes.
+- Added additive migration `20261210052444_AddDailyLifestyleTracking` for `DailyTrackings`, `ActivityEntries`, and `DailyHabitEntries`, with owner/child foreign keys, range/code constraints, one user/date unique index, and one daily habit/code unique index.
+- Added React `/tracking` page with UTC date display, partial measurement forms, activity add/remove, habit toggle, category summary, and bounded history inspection. Dashboard and challenge navigation link to tracking.
+- Kept tracking independent of challenge completion. Application requests never include a user ID; controller derives it from the JWT subject.
+- Documented UTC boundaries, measurements/units, validation, privacy, limitations, and schema decisions in [ADR 0006](../../architecture/decisions/0006-daily-lifestyle-tracking.md), README, and API/architecture references.
+
+See [Day 6 verification](../04-test/README.md#2026-12-10--day-6-daily-lifestyle-tracking-validation) for observed build, test, SQL, and frontend results.
+
 Exact build, test, frontend, migration and SQL smoke outcomes are in [04 — Test](../04-test/README.md).
