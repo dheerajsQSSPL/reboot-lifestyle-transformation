@@ -5,6 +5,9 @@ Fill this from information actually displayed by Codex for the relevant work. Do
 | Date/context | Model name exactly as displayed | Reasoning effort exactly as displayed | How observed / evidence |
 |---|---|---|---|
 | | | | |
+| 2026-12-04 — Day 3 task | GPT-6 (agent context; exact UI name not shown) | Not displayed | Developer context identifies the agent as based on GPT-6; no exact UI model label or reasoning effort was displayed |
+| 2026-12-09 — Day 4 task | GPT-6 (agent context; exact UI name not shown) | Not displayed | Developer context identifies the agent as based on GPT-6; no exact UI model label or reasoning effort was displayed |
+| 2026-12-10 — Day 5 task | GPT-6 (agent context; exact UI name not shown) | Not displayed | Developer context identifies the agent as based on GPT-6; no exact UI model label or reasoning effort was displayed |
 
 ## Reporting notes
 

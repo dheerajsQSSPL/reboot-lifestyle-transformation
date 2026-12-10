@@ -1,6 +1,6 @@
 # Architecture
 
-REBOOT is a Clean Architecture modular monolith. Backend projects live under `backend/`; the current implementation is deliberately a foundation only. The project rules are in the root [AGENTS.md](../../AGENTS.md).
+REBOOT is a Clean Architecture modular monolith. Backend projects live under `backend/`; the React/Vite client lives under `frontend/` and calls the API through configured origins.
 
 ## Projects and dependency direction
 
@@ -15,24 +15,45 @@ flowchart LR
     Tests --> Infrastructure
 ```
 
-Arrows point from the project that references another project toward its dependency.
+- **Domain** owns the `User` entity and email normalization.
+- **Domain** owns the `User` and `LifestyleAssessment` entities.
+- **Domain** also owns the challenge aggregate, challenge days/tasks, phases, completion transitions, and aggregate invariants.
+- **Application** owns authentication, assessment, and challenge use cases; answer/task validation; DTOs; and persistence/security interfaces. Challenge templates and deterministic assessment-to-task rules live here, without LLM dependencies.
+- **Infrastructure** implements EF Core persistence for users, assessments, and challenges, ASP.NET Core Identity password hashing, and signed JWT issuance and validation.
+- **API** owns HTTP validation and mapping, cookie behavior, authentication/authorization middleware, CORS, request-origin checks, and startup composition.
+- **Frontend** owns React routes, the six-step assessment state, summary rendering, API calls, and authenticated UI state. It never reads or stores the JWT itself.
+- **Tests** run HTTP integration coverage against the API and EF Core in-memory persistence; they do not connect to SQL Server.
 
-- **Domain** is framework-independent and owns entities and business rules when the approved product scope defines them. It currently contains no speculative entities.
-- **Application** references Domain and is the future home of use cases, DTOs, and application interfaces. It currently has no feature behavior.
-- **Infrastructure** references Application and Domain. It owns EF Core, SQL Server provider configuration, `RebootDbContext`, and the `AddInfrastructure` composition extension.
-- **API** references Application and Infrastructure. It owns controller routing, middleware, Swagger, CORS, health checks, configuration, and startup composition.
-- **Tests** references the API for HTTP integration tests and Infrastructure for persistence-registration verification. It does not use a real database.
+Dependencies point inward: Domain references no other REBOOT layer; Application points to Domain; Infrastructure implements application boundaries; API is the composition root.
 
-Dependencies point inward: Domain references no other REBOOT layer; Application points to Domain; Infrastructure implements outward-facing persistence concerns while referencing inner layers; API is the composition root. No project references Domain in the outward direction, and no generic repository abstraction or circular reference is present.
+## Authentication and persistence
 
-## Persistence and environment configuration
+Email addresses are trimmed and normalized to uppercase before storage and lookup. SQL Server has a unique index on normalized `Users.Email`. Passwords are hashed by ASP.NET Core Identity's `PasswordHasher<User>`. The JWT includes subject, email, name, and token ID claims. Signature, issuer, audience, and lifetime are validated. Missing or weak signing configuration fails during service registration.
 
-`RebootDbContext` is registered in Infrastructure with the EF Core 10 SQL Server provider. There are no entity sets, mappings, or migrations until product requirements approve a domain model. The API requires `ConnectionStrings:Reboot`; Development contains an unmistakable placeholder, while production must receive a secret through host configuration. The tests confirm provider selection but do not open a database connection. CORS permits the Vite development origin in Development and has no production origin until explicitly configured.
+The API places its short-lived JWT in an HttpOnly, Secure, SameSite=Strict cookie scoped to `/api`. Credentialed CORS is limited to `Cors:AllowedOrigins`; Development lists the HTTPS Vite origin and Production starts with no origins. A cookie prevents JavaScript from directly reading the bearer token, but XSS can still perform actions as the signed-in user. See [ADR 0003](decisions/0003-authentication-and-token-storage.md).
 
-## API foundation
+`RebootDbContext` uses EF Core 10 with SQL Server and migrations in Infrastructure. The authentication integration tests replace it with a unique in-memory database per API fixture.
 
-`GET /api/health` reports process health and does not include a SQL Server check. Swagger/OpenAPI and Swagger UI are available in Development. Authentication and lifestyle endpoints are not implemented.
+## Lifestyle assessment
+
+Each account has one `LifestyleAssessment` row with a required foreign key to `Users` and a unique `UserId` index. GET and update operations filter exclusively by the current JWT subject. Initial create conflicts if a baseline exists; retaking updates that row and timestamps rather than creating history. The fixed answer set and numeric bounds are validated in Application; selected fixed goal codes are serialized as a JSON array in the row. The summary displays reported answers without a score or clinical interpretation. See [ADR 0004](decisions/0004-lifestyle-assessment.md) and [API answer definitions](../api/README.md).
+
+## Personalized challenge
+
+`Challenge` owns exactly 30 `ChallengeDay` values; each day owns two `ChallengeTask` instances generated from reusable deterministic templates. SQL Server persists `Challenges`, `ChallengeDays`, and `ChallengeTasks` with cascading owner/aggregate foreign keys, unique day numbers and task sort order, a partial unique active-challenge-per-user index, and date/number/order constraints. Application reads always include the JWT user ID filter. Start uses the saved assessment, fixed category rotation and selected-goal rotation; no LLM or clinical scoring is involved. Dates use the UTC calendar date and `EndDate = StartDate + 29 days`. A day is complete when all its tasks are complete; overall percentage uses task counts. See [ADR 0005](decisions/0005-challenge-engine.md).
+
+## Configuration
+
+- Local database connection: .NET User Secrets (`ConnectionStrings:Reboot`).
+- Local JWT signing key: .NET User Secrets (`Jwt:SigningKey`); issuer and audience are non-secret Development settings.
+- Production connection and JWT values: protected hosting configuration/environment variables, including `ConnectionStrings__Reboot`, `Jwt__Issuer`, `Jwt__Audience`, and `Jwt__SigningKey`.
+- Frontend API URL: `VITE_API_BASE_URL` in a local ignored `.env` file or hosting environment.
+
+See [root setup](../../README.md) for exact commands.
 
 ## Decisions
 
-See [`decisions/`](decisions/), including [ADR 0002: backend foundation](decisions/0002-backend-foundation.md).
+- [ADR 0001: initial constraints](decisions/0001-initial-constraints.md)
+- [ADR 0002: backend foundation](decisions/0002-backend-foundation.md)
+- [ADR 0003: authentication and token storage](decisions/0003-authentication-and-token-storage.md)
+- [ADR 0004: lifestyle assessment storage and retakes](decisions/0004-lifestyle-assessment.md)

@@ -1,6 +1,6 @@
 # 04 — Test
 
-**Status:** In progress — backend foundation smoke tests exist; feature and authorization coverage is pending implementation.
+**Status:** In progress — authentication and Day 4 assessment checks pass; production, full authenticated browser, and accessibility validation remain pending.
 
 Record actual test commands, environment, result, date, and unresolved failures. Never record a planned command as a passing result.
 
@@ -11,5 +11,42 @@ Record actual test commands, environment, result, date, and unresolved failures.
 | 2026-12-02 | `dotnet restore backend/REBOOT.sln --verbosity minimal` | Succeeded | Packages restored; no SQL Server connection attempted |
 | 2026-12-02 | `dotnet build backend/REBOOT.sln --no-restore --verbosity minimal` | Succeeded, 0 warnings, 0 errors | All five projects target .NET 10 |
 | 2026-12-02 | `dotnet test backend/REBOOT.sln --no-build --no-restore --verbosity normal` | 3 passed, 0 failed, 0 skipped | Health response, Swagger route, SQL Server provider registration; no database connection |
+| 2026-12-04 | `dotnet restore backend/REBOOT.sln --verbosity minimal` | Succeeded | Packages restored outside the sandbox after its MSBuild SDK resolver exited without diagnostics |
+| 2026-12-04 | `dotnet build backend/REBOOT.sln --no-restore --verbosity minimal` | Succeeded, 0 warnings, 0 errors | All backend projects built |
+| 2026-12-04 | `dotnet test backend/REBOOT.sln --no-build --no-restore --verbosity minimal` | Passed: 9 total, 9 succeeded, 0 failed, 0 skipped | Final run includes registration, duplicate/invalid registration, login success/failure, hash non-plaintext, cookie-authenticated `/me`, anonymous 401, and logout; authentication tests use EF in-memory database |
+| 2026-12-04 | `dotnet ef migrations add AddUsers ...` | Succeeded | EF tool 10.0.13 emitted a warning against runtime 10.0.15; migration source generated |
+| 2026-12-04 | `dotnet ef database update --no-build ...` | Succeeded | Configured target name was checked as `REBOOT` immediately before update; no drop/recreate command was run |
+| 2026-12-04 | SQL schema query against configured database | Succeeded | Verified `Users` columns: Id, FullName, Email, PasswordHash, CreatedAt, IsActive; `IX_Users_Email` reports unique |
+| 2026-12-04 | `npm install --no-audit --no-fund` in `frontend/` | Succeeded | Added 83 packages; package lock recorded |
+| 2026-12-04 | `npm run build` in `frontend/` | Succeeded | Vite 7.3.8 transformed 45 modules and produced `frontend/dist` |
+| 2026-12-09 | `dotnet build backend/REBOOT.sln --no-restore --verbosity minimal` | Succeeded, 0 warnings, 0 errors | Final authentication verification; all five backend projects built |
+| 2026-12-09 | `dotnet test backend/REBOOT.sln --no-build --no-restore --verbosity minimal` | Passed: 11 total, 11 succeeded, 0 failed, 0 skipped | Includes CORS credential-scope and untrusted-Origin checks. Sandbox execution was blocked by its named-pipe restriction; the same command passed with host permissions. |
+| 2026-12-09 | `npm run build` in `frontend/` | Succeeded | Vite 7.3.8 transformed 45 modules and emitted production assets |
+| 2026-12-09 | SQL Server auth smoke against configured `REBOOT` database | Succeeded; disposable account removed and absence verified | Registration persisted one user with a non-plaintext password hash; login, authenticated `/me`, anonymous 401, logout cookie expiry, and post-logout 401 verified. No existing user was deleted. |
+| 2026-12-09 | Chrome frontend smoke at `http://localhost:5173` | Partial pass | Registration and login pages loaded; `/dashboard` redirected to `/login`. Browser login/logout was not tested because the local HTTPS developer certificate could not be trusted. |
+| 2026-12-09 | `dotnet build backend/REBOOT.sln --no-restore --verbosity minimal` | Succeeded, 0 warnings, 0 errors | Final Day 4 build after adding assessment controller and integration coverage |
+| 2026-12-09 | `dotnet test backend/REBOOT.sln --no-build --no-restore --verbosity minimal` | Passed: 18 total, 18 succeeded, 0 failed, 0 skipped | Includes valid/missing/out-of-range/unknown assessment answers, multiple goals, duplicate create, update, anonymous access, untrusted Origin, two-user isolation, existing auth and health coverage |
+| 2026-12-09 | `npm run build` in `frontend/` | Succeeded | Vite 7.3.8 transformed 49 modules and emitted production assets |
+| 2026-12-09 | `dotnet ef database update AddLifestyleAssessments ...` | Succeeded | Applied migration `20261209120449_AddLifestyleAssessments` only to configured `REBOOT` database after target, baseline row count, and additive migration were checked. EF tools 10.0.13 warned that runtime is 10.0.15. |
+| 2026-12-09 | SQL schema verification on configured `REBOOT` database | Succeeded | Confirmed 24 columns, applied migration record, FK to `Users`, unique `UserId` index, and unchanged zero user rows after migration |
+| 2026-12-09 | SQL-backed assessment API smoke | Succeeded; disposable account removed | Register `201`, login `200`, anonymous `/me` `401`, authenticated `/me` `200`, create `201`, read `200`, duplicate `409`, update `200`, logout `204`, post-logout `/me` `401`. SQL confirmed user/assessment persistence, JSON goals, and a non-plaintext-sized hash; cleanup by exact generated ID/email/name left zero rows. |
+| 2026-12-09 | Chrome at `http://localhost:5173/assessment` | Partial pass | Protected assessment route redirected to `/login` without an authenticated browser session. The authenticated questionnaire/summary flow was not browser-tested because the local HTTPS Secure-cookie certificate setup was unavailable; no warning was bypassed. |
+| 2026-12-09 | `git diff --check` | Passed | No whitespace errors; Git reported line-ending conversion warnings for existing modified files |
 
-The sandboxed MSBuild invocation failed during SDK resolver evaluation without compiling the projects. The same requested commands were run outside the sandbox and succeeded. Future coverage should add feature rules and authentication/authorization integration tests as those features are implemented.
+The sandbox blocks the .NET solution build/test runner's SDK resolver and named-pipe use, so final backend checks ran with host permissions. Migration and live SQL smoke used only the configured integrated-auth `REBOOT` database. The disposable smoke user was deleted by its exact generated ID/email/name; final verification found no user or assessment rows. The live API smoke used the HTTP launch profile and explicitly replayed the Secure cookie; it verifies API/database behavior but not browser Secure-cookie transport. Chrome confirmed the protected assessment route redirects to login without a session. The authenticated questionnaire has no real-browser visual or assistive-technology audit. No production deployment was performed.
+
+## 2026-12-10 — Day 5 challenge validation
+
+| Check | Observed result | Notes |
+|---|---|---|
+| `dotnet build backend/REBOOT.sln --no-restore --verbosity minimal -m:1` | Passed, 0 warnings and 0 errors | All five backend projects built after migration generation |
+| `dotnet test backend/REBOOT.sln --no-build --no-restore --verbosity minimal -m:1` | Runner integration failed before discovery (exit 5, zero tests) | xUnit v3 named-pipe connection was denied by the execution sandbox; host-permission retry also returned zero tests |
+| Direct runner `dotnet backend/tests/REBOOT.Tests/bin/Debug/net10.0/REBOOT.Tests.dll -noLogo -reporter default` | Passed: 22 total, 22 passed, 0 failed, 0 skipped | Includes challenge and existing auth/assessment/health coverage. Test-host Data Protection emitted access-denied diagnostics, but all test cases passed. |
+| `npm run build` in `frontend/` | Passed | Vite 7.3.8 transformed 51 modules and produced production assets |
+| EF migration `20261210044138_AddPersonalizedChallenges` | Passed | Applied only to configured REBOOT; EF tool 10.0.13 warned runtime is 10.0.15 |
+| SQL schema verification | Passed | Confirmed DB `REBOOT`, 3 challenge tables, 3 foreign keys, 3 expected indexes and applied migration; existing user/assessment counts were zero |
+| SQL-backed API smoke | Passed; disposable account cleaned | Anonymous read 401; registration 201; login 200; assessment 201; start 201; current/today 200; task complete/undo 200. SQL confirmed Identity-format password hash, 1 challenge, 30 days and 60 tasks. The single uniquely identified test account was removed; remaining match count was zero. |
+| Browser smoke | Not performed | Frontend build was checked; no interactive browser verification is claimed. |
+| `git diff --cached --check` | Passed, no whitespace errors | Ran after staging the combined Day 3–5 changes; Git emitted only line-ending conversion warnings during `git add`. |
+
+The smoke began with zero Users and LifestyleAssessments. It removed only its uniquely identified disposable user; cascaded assessment/challenge data belonged to that account. No credentials, token, cookie, or hash were recorded in evidence.

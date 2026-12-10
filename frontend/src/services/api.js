@@ -1,0 +1,43 @@
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '')
+
+async function request(path, options = {}, { notFoundAsNull = false } = {}) {
+  if (!apiBaseUrl) throw new Error('Set VITE_API_BASE_URL in the frontend environment.')
+
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    ...options,
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+  })
+
+  if (response.status === 404 && notFoundAsNull) return null
+  if (!response.ok) {
+    if (response.status === 401) throw new Error('Your session has expired. Please sign in again.')
+    const problem = await response.json().catch(() => null)
+    const validationMessage = problem?.errors && Object.values(problem.errors).flat()[0]
+    throw new Error(validationMessage || problem?.error || 'Something went wrong. Please try again.')
+  }
+
+  if (response.status === 204) return null
+  return response.json()
+}
+
+export const authApi = {
+  currentUser: () => request('/api/auth/me'),
+  register: (details) => request('/api/auth/register', { method: 'POST', body: JSON.stringify(details) }),
+  login: (details) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(details) }),
+  logout: () => request('/api/auth/logout', { method: 'POST' }),
+}
+
+export const assessmentApi = {
+  getMine: () => request('/api/assessments/me', {}, { notFoundAsNull: true }),
+  create: (answers) => request('/api/assessments', { method: 'POST', body: JSON.stringify(answers) }),
+  update: (answers) => request('/api/assessments/me', { method: 'PUT', body: JSON.stringify(answers) }),
+}
+
+export const challengeApi = {
+  getCurrent: () => request('/api/challenges/current', {}, { notFoundAsNull: true }),
+  getToday: () => request('/api/challenges/current/today', {}, { notFoundAsNull: true }),
+  getHistory: () => request('/api/challenges/history'),
+  start: () => request('/api/challenges/start', { method: 'POST' }),
+  setTaskCompletion: (taskId, isCompleted) => request(`/api/challenges/tasks/${taskId}/completion`, { method: 'PATCH', body: JSON.stringify({ isCompleted }) }),
+}

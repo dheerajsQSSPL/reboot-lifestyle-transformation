@@ -1,6 +1,6 @@
 # 02 — Plan
 
-**Status:** Initial constraints captured; detailed MVP plan pending.
+**Status:** In progress — Day 4 assessment baseline planned and implemented; broader journeys, hosting, and ship plan pending.
 
 ## Planning checklist
 
@@ -15,3 +15,28 @@
 ## Decision log
 
 Record decision, date, context, chosen option, alternatives considered, and consequences. Avoid adding infrastructure without a concrete MVP need.
+
+## 2026-12-04 — Day 3 scope
+
+- Vertical slice: registration, login, current-user session, logout, and protected starter dashboard.
+- Acceptance: normalize email, hash passwords, reject duplicate email, use signed JWT validation, keep login failure generic, protect `/me`, allow configured frontend origin only, and never expose token/hash in JSON.
+- Frontend: React/JSX + Vite + Tailwind; use native `fetch`, environment-based API origin, protected routes, and loading/error states.
+- Token storage: short-lived HttpOnly Secure SameSite=Strict cookie; trade-offs recorded in [ADR 0003](../../architecture/decisions/0003-authentication-and-token-storage.md).
+- Do not add an AI flow or refresh tokens to this authentication slice. Lifestyle workflows, production hosting, and CI remain future milestones.
+
+## 2026-12-09 — Day 4 lifestyle assessment
+
+- Acceptance: six concise sections cover sleep, activity, nutrition, digital wellbeing, mental wellbeing, and multiple user-selected goals; backend enforces every accepted option and numeric range.
+- Data: one fixed assessment row per user, no free-text or clinical inputs, selected goal codes stored as a bounded JSON list, and a unique owner key.
+- Ownership: derive the owner only from the signed JWT subject; do not accept a client user ID. Test two-user read/update isolation.
+- Retakes: initial `POST` conflicts after the first baseline; `PUT /me` updates the same record. No history or dynamic questionnaire engine for the MVP.
+- UX: protected six-step form, progress/back navigation, backend errors, and a descriptive answer summary with no score or diagnosis.
+- Decisions and answer definitions: [ADR 0004](../../architecture/decisions/0004-lifestyle-assessment.md), [API reference](../../api/README.md).
+
+## 2026-12-10 — Day 5 challenge engine
+
+- Acceptance: authenticated users with an assessment can create one active 30-day challenge, retrieve current/today/history, and complete or undo owned tasks.
+- Data: one challenge aggregate, 30 sequential UTC-dated days, four fixed phases, and two generated task instances per day; completed challenges remain as history.
+- Personalization: deterministic balanced task rotation plus reported-answer variations and rotated selected-goal prompts; no LLM, clinical score, or predicted outcome.
+- Progress: a day is complete when both tasks are complete; percent is completed tasks divided by 60. Challenge completion requires the end date and every task.
+- Date policy, task ownership, missed/future task handling, and heuristic limitations are recorded in [ADR 0005](../../architecture/decisions/0005-challenge-engine.md).

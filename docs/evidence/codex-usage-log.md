@@ -5,6 +5,9 @@ Record real Codex work as it happens. Do not reconstruct missing historical deta
 | Date/time (timezone) | Task / prompt summary | Files or outcome | Model (if shown) | Reasoning effort (if shown) | Evidence link / commit |
 |---|---|---|---|---|---|
 | | | | | | |
+| 2026-12-04 (Asia/Calcutta) | Day 3 authentication and frontend foundation | Implemented backend auth, Users migration, React/Vite/Tailwind login/registration/dashboard, tests, setup/API/architecture and lifecycle records; verified backend suite, frontend build, and REBOOT schema | GPT-6 (agent context; exact UI name not shown) | Not displayed | Working tree; uncommitted |
+| 2026-12-09 (Asia/Calcutta) | Day 4 lifestyle assessment | Added fixed assessment model/API/validation, user-scoped persistence and migration, React six-step questionnaire and baseline summary, integration coverage, ADR and docs; applied migration to verified REBOOT DB and ran SQL-backed smoke | GPT-6 (agent context; exact UI name not shown) | Not displayed | Working tree; uncommitted |
+| 2026-12-10 (Asia/Calcutta) | Day 5 personalized challenge engine | Added challenge domain/application/API/persistence/UI/tests/docs; applied additive migration to REBOOT; ran direct xUnit, frontend build, schema check, SQL/API smoke, and exact test account cleanup | GPT-6 (agent context; exact UI name not shown) | Not displayed | Working tree; not yet committed |
 
 For substantial work, add a short entry below if the table is insufficient:
 

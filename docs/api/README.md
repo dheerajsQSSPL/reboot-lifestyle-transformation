@@ -1,23 +1,69 @@
 # API documentation
 
-The backend API is in foundation stage. Swagger/OpenAPI is generated from the controller and is available in Development at `/swagger`.
+The API runs on ASP.NET Core .NET 10. In Development, generated Swagger/OpenAPI is available at `/swagger`.
 
-## Implemented endpoint
+## Endpoints
 
-| Method | Route | Purpose | Notes |
+| Method | Route | Auth | Behavior |
 |---|---|---|---|
-| `GET` | `/api/health` | Returns `{ "status": "Healthy" }` when registered process health checks are healthy | Does not connect to or verify SQL Server; currently unauthenticated and contains no user data |
+| `GET` | `/api/health` | Public | Returns `{ "status": "Healthy" }`; process health only, no SQL Server probe |
+| `POST` | `/api/auth/register` | Public | Validates input, creates a user, returns `201` with safe user fields, and sets the auth cookie; `400` invalid input, `409` duplicate email, `403` untrusted/missing source origin |
+| `POST` | `/api/auth/login` | Public | Validates credentials, returns safe user fields and sets the cookie; generic `401` for unknown/inactive user or incorrect password; `403` untrusted/missing source origin |
+| `GET` | `/api/auth/me` | Cookie | Returns the current active user; `401` for missing/invalid/expired cookie or inactive account |
+| `POST` | `/api/auth/logout` | Public | Deletes the auth cookie and returns `204`; `403` untrusted/missing source origin |
+| `GET` | `/api/assessments/me` | Cookie | Returns the signed-in user's baseline; `404` if not created |
+| `POST` | `/api/assessments` | Cookie | Creates the signed-in user's initial baseline; `201`, `400` invalid answers, `409` if one already exists, `403` untrusted/missing source origin |
+| `PUT` | `/api/assessments/me` | Cookie | Updates that user's existing baseline in place; `200`, `400` invalid answers, `404` if missing, `403` untrusted/missing source origin |
+| `POST` | `/api/challenges/start` | Cookie | Creates a personalized 30-day challenge; `201`, `409` if active challenge exists, `422` if assessment is missing; requires allowed HTTPS Origin/Referer |
+| `GET` | `/api/challenges/current` | Cookie | Returns the user's latest challenge and all days/tasks/progress; `404` if none |
+| `GET` | `/api/challenges/current/today` | Cookie | Returns today's challenge day; `404` outside its date range or without a challenge |
+| `PATCH` | `/api/challenges/tasks/{taskId}/completion` | Cookie | Accepts `{ "isCompleted": true }` or `false`; returns updated challenge; `404` if not owned, `409` after completion, `422` for future task; requires allowed HTTPS Origin/Referer |
+| `GET` | `/api/challenges/history` | Cookie | Lists the authenticated user's challenges, newest first |
+
+Registration accepts `fullName` (2–100 characters), `email` (valid address up to 254 characters), and `password` (12–128 characters). Login requires a valid email and password up to 128 characters. Emails are trimmed and normalized to uppercase before lookup/storage. The database unique index prevents duplicate normalized addresses.
+
+User response fields are `id`, `fullName`, and `email`. Passwords and hashes are never returned. Login failures use the same generic error for unknown users, inactive users, and wrong passwords. JWTs last 30 minutes and are not returned in JSON; they are sent in an HttpOnly, Secure, SameSite=Strict cookie scoped to `/api`. The frontend must send requests with credentials. There is no refresh-token endpoint.
 
 ## Configuration and behavior
 
-- The API requires `ConnectionStrings:Reboot` at startup to configure EF Core SQL Server. Local Development has a safe placeholder; use user-secrets for real local configuration. Production must supply `ConnectionStrings__Reboot` through secure host configuration.
-- Development CORS allows `http://localhost:5173`. Production has an empty allowlist until configured using `Cors__AllowedOrigins__0` (and subsequent indexed entries for more origins).
-- Developer exception details and Swagger UI are Development-only. Production uses exception handling, HSTS, and Problem Details; no secrets or internal exception details should be returned.
-- No authentication, lifestyle, or persistence endpoints have been implemented.
+- Local `ConnectionStrings:Reboot` and `Jwt:SigningKey` are configured with .NET User Secrets. Development issuer/audience are non-secret settings in `appsettings.Development.json`.
+- Production requires `ConnectionStrings__Reboot`, `Jwt__Issuer`, `Jwt__Audience`, and `Jwt__SigningKey` through protected hosting configuration. The signing key must be at least 32 bytes; missing/weak settings fail API startup.
+- CORS uses explicit `Cors:AllowedOrigins` and never uses a wildcard. Only `/api/auth` allows credentials; other endpoints use CORS without credentials. Development permits `https://localhost:5173`; Production's allowlist starts empty.
+- Cookie credentials are enabled for `/api/auth` and `/api/assessments`; other endpoints use CORS without credentials. Development permits `https://localhost:5173`; Production's allowlist starts empty.
+- Auth and assessment POST/PUT writes require an HTTPS `Origin` from `Cors:AllowedOrigins`; when Origin is absent, the HTTPS Referer origin is checked. Missing/untrusted origins are rejected. SameSite=Strict and these checks protect the current flow; no antiforgery token is configured. Review if the frontend is hosted cross-site.
+- HTTPS is required for the Secure authentication cookie. `UseHttpsRedirection` is enabled.
+- Authentication and authorization middleware run before controller endpoints. `/api/auth/me` is explicitly protected.
+- Every assessment route requires authentication. The current JWT subject determines ownership; request bodies reject unknown properties and contain no user ID. A unique `UserId` index allows one baseline per account; `PUT` replaces its answers and updates `UpdatedAt` without creating history.
+- Every challenge route requires authentication and scopes access by the JWT subject. Challenge start requires the saved assessment. A filtered unique index permits only one Active challenge per user while retaining prior completed challenges. Challenge responses are DTOs and never expose persistence entities.
+- A challenge starts on the current UTC calendar date and ends 29 days later; tasks use UTC date boundaries with no user-local timezone setting in this MVP. It has exactly 30 days, two tasks each, and phases Awareness (1–7), Reset (8–14), Strengthen (15–21), and Sustain (22–30). Missed past tasks can be completed later; future tasks cannot be changed. A challenge completes only when the end date has arrived and every day is complete. Completed challenges remain immutable.
+- Day completion means every task for that day is complete. Progress percentage is completed tasks divided by all tasks, rounded to the nearest integer. No points, streaks, health scores, diagnosis, or outcome prediction are produced. See [ADR 0005](../architecture/decisions/0005-challenge-engine.md) for deterministic personalization rules and limitations.
+- See [ADR 0003](../architecture/decisions/0003-authentication-and-token-storage.md) for cookie and browser-storage trade-offs.
 
-## API conventions for later endpoints
+## Assessment questions and accepted values
 
-- Add only endpoints required by approved use cases; use consistent JSON errors and appropriate HTTP status codes.
-- Validate inputs and derive user identity from the authenticated principal for user-owned resources.
-- Do not expose secrets, internal exception details, another user's data, or sensitive health information.
-- Keep this file aligned with actual controllers and generated OpenAPI output.
+All assessment fields are required. Numeric entries are checked server-side as well as in the UI:
+
+| Section | Question | Accepted values |
+|---|---|---|
+| Sleep | Average sleep duration | 1–16 hours, half-hour increments |
+| Sleep | Bedtime consistency | `consistent`, `mostly_consistent`, `varies` |
+| Sleep | Self-reported sleep quality | `very_poor`, `poor`, `fair`, `good`, `very_good` |
+| Sleep | Screen use before bed | `never`, `rarely`, `sometimes`, `often`, `always` |
+| Activity | Active days per week | Integer 0–7 |
+| Activity | Typical session duration | Integer 0–300 minutes |
+| Activity | Daily movement | `mostly_sitting`, `some_movement`, `active`, `very_active` |
+| Activity | Exercise experience | `new`, `returning`, `regular` |
+| Nutrition | Meal regularity | `usually_regular`, `sometimes_irregular`, `often_irregular` |
+| Nutrition | Fruit/vegetable frequency | `less_than_daily`, `1_to_2_daily`, `3_to_4_daily`, `5_or_more_daily` |
+| Nutrition | Estimated water intake | Integer 0–24 cups; reflection only, not a hydration target |
+| Nutrition | Food routine challenge | `planning`, `time`, `variety`, `remembering`, `no_major_challenge` |
+| Digital | Recreational screen time | 0–18 hours, half-hour increments |
+| Digital | Social media frequency | `rarely`, `some_days`, `daily`, `many_times_daily` |
+| Digital | Phone use before sleep | `never`, `sometimes`, `often`, `always` |
+| Digital | Difficulty stopping unnecessary use | `not_at_all`, `a_little`, `somewhat`, `often` |
+| Mental wellbeing | Self-reported stress | `low`, `moderate`, `high`, `very_high` |
+| Mental wellbeing | Relaxation/mindfulness frequency | `never`, `less_than_weekly`, `weekly`, `several_times_weekly`, `daily` |
+| Mental wellbeing | Perceived stress management | `very_difficult`, `difficult`, `mostly_manageable`, `manageable` |
+| Goals | Selected improvement goals | One or more unique values: `improve_sleep`, `increase_activity`, `improve_meal_consistency`, `reduce_screen_time`, `manage_stress`, `build_daily_routines` |
+
+The assessment schema stores these answers on one user-owned row; selected goal codes are stored as a JSON array in `Goals`. No diagnosis, medication, lab result, free-text health narrative, calorie target, or scientific score is collected or produced.

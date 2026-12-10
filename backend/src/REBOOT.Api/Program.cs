@@ -1,4 +1,7 @@
 using REBOOT.Infrastructure;
+using REBOOT.Application.Authentication;
+using REBOOT.Application.Assessments;
+using REBOOT.Application.Challenges;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,17 +21,28 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
+builder.Services.AddScoped<AuthenticationService>();
+builder.Services.AddScoped<LifestyleAssessmentService>();
+builder.Services.AddScoped<ChallengeService>();
+builder.Services.AddSingleton<IChallengeTaskGenerator, ChallengeTaskGenerator>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? [];
 
-builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
+builder.Services.AddCors(options =>
 {
-    policy.WithOrigins(allowedOrigins)
+    options.AddDefaultPolicy(policy => policy
+        .WithOrigins(allowedOrigins)
         .AllowAnyHeader()
-        .AllowAnyMethod();
-}));
+        .AllowAnyMethod());
+    options.AddPolicy("AuthCookies", policy => policy
+        .WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials());
+});
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -47,7 +61,9 @@ else
 }
 
 app.UseHttpsRedirection();
-app.UseCors("Frontend");
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
