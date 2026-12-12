@@ -1,5 +1,22 @@
 # 04 — Test
 
+## 2026-12-12 — CI integration-test JWT configuration
+
+The supplied Actions failure showed API startup reaching `AddInfrastructure()` without a valid effective JWT configuration. Local Development User Secrets could hide this because they are unavailable on GitHub-hosted runners. The factories previously added JWT values through app-configuration callbacks, which did not reliably win in the minimal-host `WebApplicationFactory` startup path. The shared test helper now writes explicit test-only values into the WebHostBuilder's in-memory settings before API startup. `ApiFactory` (and its authentication/health fixtures), the Swagger Development fixture, and `CoachApiFactory` all use it. The test-only issuer/audience, a fixed non-production key longer than 32 bytes, and a 30-minute lifetime are asserted from resolved `JwtSettings`. Authentication tests no longer post-configure JWT options, so they exercise the application's normal validation setup. Production JWT validation and configuration requirements are unchanged.
+
+The CI workflow already restores, builds Release, and runs the full test suite in that order; no workflow changes or secrets were needed. No database connection or migration was used for this fix.
+
+| Check | Observed result |
+|---|---|
+| `dotnet restore backend/REBOOT.sln` | Passed with host process access; all projects up to date. Two NU1902 warnings identify the existing `Microsoft.Extensions.Identity.Core` 10.0.0 advisory. The restricted attempt exited during solution project enumeration with no actionable MSBuild error. |
+| `dotnet build backend/REBOOT.sln --configuration Release --no-restore` | Passed; 0 errors, 2 NU1902 warnings for the existing Identity.Core advisory. |
+| Focused `HealthEndpointTests` run | Passed; 4 total, 4 passed, 0 failed, 0 skipped. |
+| `dotnet test backend/REBOOT.sln --configuration Release --no-build --no-restore --verbosity normal` | Passed with host process access; 45 total, 45 passed, 0 failed, 0 skipped. |
+| `npm run build` in `frontend/` | Passed; Vite 7.3.8 transformed 56 modules and emitted production assets. |
+| GitHub Actions run | Not observed. The configured workflow has not been rerun/verified on GitHub. |
+
+The first full run after switching test hosts to `Testing` exposed that app-configuration callback values were not reaching the minimal host and that this environment also lacks the Development SQL placeholder. The shared helper was changed to the WebHostBuilder's in-memory settings mechanism; the focused and complete reruns above then passed. No real connection string or signing credential was added.
+
 ## 2026-12-10 — CI JWT test-host configuration
 
 The project-owner-provided GitHub Actions log showed 35 API tests failing during `WebApplicationFactory` startup because the test JWT configuration was rejected. The shared API test factory and the coach API factory supplied a test signing key, issuer, and audience but left `Jwt:LifetimeMinutes` dependent on environment configuration. Both factories now supply a test-only 30-minute lifetime explicitly; production JWT validation is unchanged.

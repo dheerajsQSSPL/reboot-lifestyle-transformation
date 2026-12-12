@@ -1,13 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using REBOOT.Infrastructure.Authentication;
 using REBOOT.Infrastructure.Persistence;
 
@@ -190,19 +187,5 @@ public sealed class InMemoryApiFactory : ApiFactory
         services.RemoveAll<DbContextOptions<RebootDbContext>>();
         services.RemoveAll<IDbContextOptionsConfiguration<RebootDbContext>>();
         services.AddDbContext<RebootDbContext>(options => options.UseInMemoryDatabase(_databaseName));
-        var signingKey = TestSigningKey;
-        services.PostConfigure<JwtSettings>(options =>
-        {
-            options.SigningKey = signingKey;
-            options.Issuer = "REBOOT.Tests";
-            options.Audience = "REBOOT.Tests.Frontend";
-        });
-        services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
-        {
-            options.TokenValidationParameters.IssuerSigningKey =
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
-            options.TokenValidationParameters.ValidIssuer = "REBOOT.Tests";
-            options.TokenValidationParameters.ValidAudience = "REBOOT.Tests.Frontend";
-        });
     }
 }

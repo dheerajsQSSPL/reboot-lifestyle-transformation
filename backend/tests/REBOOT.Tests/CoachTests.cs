@@ -1,10 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Hosting;
@@ -16,9 +13,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using REBOOT.Application.Coach;
-using REBOOT.Infrastructure.Authentication;
 using REBOOT.Infrastructure.Coach;
 using REBOOT.Infrastructure.Persistence;
 
@@ -30,6 +25,7 @@ public sealed class CoachTests
     public async Task Anonymous_access_is_rejected_and_default_consent_uses_local_fallback_only()
     {
         using var factory = new CoachApiFactory();
+        TestApiConfiguration.AssertJwtSettings(factory.Services, CoachApiFactory.Issuer, CoachApiFactory.Audience);
         using var anonymous = factory.CreateSecureClient();
         using var denied = await anonymous.GetAsync("/api/coach/status", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
@@ -268,19 +264,14 @@ public sealed class FakeCoachProvider : ICoachProvider
 public sealed class CoachApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = $"RebootCoachTests-{Guid.NewGuid():N}";
-    private readonly string _signingKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
     public FakeCoachProvider Provider { get; } = new();
+
+    internal const string Issuer = TestApiConfiguration.CoachIssuer;
+    internal const string Audience = TestApiConfiguration.CoachAudience;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
-        builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Jwt:SigningKey"] = _signingKey,
-            ["Jwt:Issuer"] = "REBOOT.CoachTests",
-            ["Jwt:Audience"] = "REBOOT.CoachTests.Frontend",
-            ["Jwt:LifetimeMinutes"] = "30"
-        }));
+        TestApiConfiguration.Configure(builder, Issuer, Audience);
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IDataProtectionProvider>();
@@ -292,19 +283,6 @@ public sealed class CoachApiFactory : WebApplicationFactory<Program>
             services.AddDbContext<RebootDbContext>(options => options.UseInMemoryDatabase(_databaseName));
             services.RemoveAll<ICoachProvider>();
             services.AddSingleton<ICoachProvider>(Provider);
-            var signingKey = _signingKey;
-            services.PostConfigure<JwtSettings>(options =>
-            {
-                options.SigningKey = signingKey;
-                options.Issuer = "REBOOT.CoachTests";
-                options.Audience = "REBOOT.CoachTests.Frontend";
-            });
-            services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
-            {
-                options.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
-                options.TokenValidationParameters.ValidIssuer = "REBOOT.CoachTests";
-                options.TokenValidationParameters.ValidAudience = "REBOOT.CoachTests.Frontend";
-            });
         });
     }
 

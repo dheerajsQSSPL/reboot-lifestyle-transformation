@@ -1,6 +1,5 @@
 using System.Net;
 using System.Collections.Concurrent;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.DataProtection;
@@ -16,7 +15,8 @@ using REBOOT.Infrastructure.Persistence;
 
 namespace REBOOT.Tests;
 
-public sealed class HealthEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class HealthEndpointTests(ApiFactory factory, DevelopmentApiFactory developmentFactory)
+    : IClassFixture<ApiFactory>, IClassFixture<DevelopmentApiFactory>
 {
     [Fact]
     public async Task Health_endpoint_reports_healthy_without_connecting_to_sql_server()
@@ -39,7 +39,11 @@ public sealed class HealthEndpointTests(ApiFactory factory) : IClassFixture<ApiF
     public async Task Swagger_document_lists_the_health_endpoint_in_development()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        using var client = factory.CreateClient();
+        TestApiConfiguration.AssertJwtSettings(
+            developmentFactory.Services,
+            TestApiConfiguration.ApiIssuer,
+            TestApiConfiguration.ApiAudience);
+        using var client = developmentFactory.CreateClient();
 
         using var response = await client.GetAsync("/swagger/v1/swagger.json", cancellationToken);
 
@@ -59,28 +63,22 @@ public sealed class HealthEndpointTests(ApiFactory factory) : IClassFixture<ApiF
     }
 
     [Fact]
-    public void Test_host_uses_ephemeral_data_protection()
+    public void Test_host_uses_ephemeral_data_protection_and_explicit_jwt_settings()
     {
         Assert.IsType<EphemeralDataProtectionProvider>(
             factory.Services.GetRequiredService<IDataProtectionProvider>());
+        Assert.Equal("Testing", factory.Services.GetRequiredService<IWebHostEnvironment>().EnvironmentName);
+        TestApiConfiguration.AssertJwtSettings(factory.Services, TestApiConfiguration.ApiIssuer, TestApiConfiguration.ApiAudience);
     }
 }
 
 public class ApiFactory : WebApplicationFactory<Program>
 {
-    protected string TestSigningKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+    protected virtual string TestEnvironment => "Testing";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
-        builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-            new Dictionary<string, string?>
-            {
-                ["Jwt:SigningKey"] = TestSigningKey,
-                ["Jwt:Issuer"] = "REBOOT.Tests",
-                ["Jwt:Audience"] = "REBOOT.Tests.Frontend",
-                ["Jwt:LifetimeMinutes"] = "30"
-            }));
+        TestApiConfiguration.Configure(builder, TestApiConfiguration.ApiIssuer, TestApiConfiguration.ApiAudience, TestEnvironment);
         builder.ConfigureServices(ConfigureTestServices);
         builder.ConfigureTestServices(services =>
         {
@@ -102,6 +100,11 @@ public class ApiFactory : WebApplicationFactory<Program>
     }
 
     protected virtual void ConfigureTestServices(IServiceCollection services) { }
+}
+
+public sealed class DevelopmentApiFactory : ApiFactory
+{
+    protected override string TestEnvironment => "Development";
 }
 
 internal sealed class InMemoryXmlRepository : IXmlRepository
