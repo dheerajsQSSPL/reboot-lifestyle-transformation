@@ -4,7 +4,7 @@ This guide covers local REBOOT development. Examples use PowerShell from the rep
 
 ## Prerequisites
 
-Observed on the Day 10 development host:
+Observed during Day 10 finalization on 2026-12-15:
 
 - .NET SDK **10.0.401**; the root `global.json` configures Microsoft Testing Platform for `dotnet test` but does not pin an SDK version.
 - Node.js **20.19.6** and npm **10.8.2**; use Node 20 or a newer compatible LTS release.
@@ -26,6 +26,20 @@ dotnet user-secrets set "Jwt:SigningKey" "<random local signing key of at least 
 ```
 
 Development issuer, audience, and allowed browser origin are supplied by the checked-in Development settings. Do not put connection strings, JWT signing keys, or provider keys in `appsettings*.json` or `.env` files that are committed.
+
+### Configuration reference
+
+| Setting | Local Development | Production / hosted environment |
+|---|---|---|
+| `ConnectionStrings:Reboot` | .NET User Secrets; target a local SQL Server database named `REBOOT`. | Supply `ConnectionStrings__Reboot` through the host's protected configuration. Verify the target before migrations. |
+| `Jwt:Issuer`, `Jwt:Audience` | Checked-in Development settings. | Supply `Jwt__Issuer` and `Jwt__Audience` through protected configuration. |
+| `Jwt:SigningKey` | .NET User Secrets; at least 32 bytes. | Supply `Jwt__SigningKey` through the host's secret store. Never expose it to the frontend. |
+| `Cors:AllowedOrigins` | Checked-in Development setting allows `https://localhost:5173`. | Configure `Cors__AllowedOrigins__0` (and additional numbered entries if needed) to exact HTTPS frontend origins; the Production allowlist is empty by default. |
+| `Llm:Provider`, `Llm:Model`, `Llm:ApiKey` | Optional .NET User Secrets for the OpenAI Responses API. Missing settings leave deterministic fallback guidance available. | Optional protected host settings (`Llm__Provider`, `Llm__Model`, `Llm__ApiKey`). Keep the key on the backend. |
+| `VITE_API_BASE_URL` | Set in `frontend/.env`; match the API HTTPS origin (`https://localhost:7212` for the checked-in profile). | Set in the frontend hosting build environment to the deployed API HTTPS origin. It is public configuration, not a secret. |
+| `VITE_HTTPS_PFX_PATH`, `REBOOT_LOCAL_HTTPS_PFX_PASSPHRASE` | Local Vite HTTPS development only; use `frontend/.env` and the generated ignored PFX. The passphrase is deliberately not `VITE_`-prefixed. | Not needed for a hosted HTTPS frontend; terminate HTTPS at the hosting platform. |
+
+The root `.env.example` is a placeholder reference, not a configuration file loaded by ASP.NET Core. Vite reads `frontend/.env`; start from `frontend/.env.example`. Backend settings belong in User Secrets locally and protected environment configuration when hosted.
 
 The AI coach is optional. To configure live OpenAI Responses API calls locally, use .NET User Secrets for `Llm:Provider` (`OpenAI`), `Llm:Model` (a supported model name), and `Llm:ApiKey`. Keep the key private. When configuration is absent, the application uses its deterministic guidance; personalized provider processing remains disabled until the user explicitly consents. Automated tests use mocked provider responses and make no paid calls.
 
@@ -115,4 +129,4 @@ npm run build
 
 ## CI
 
-The repository workflow at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs backend restore/build/test and a lockfile-based frontend install/build on pushes and pull requests targeting `main`, and supports manual runs. It has read-only repository permissions and does not apply migrations or deploy. A workflow being configured does not mean a GitHub-hosted run has passed; see the [automation lifecycle record](lifecycle/08-automate/README.md).
+The repository workflow at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs backend restore/build/test and a lockfile-based frontend install/build on pushes and pull requests targeting `main`, and supports manual runs. It has read-only repository permissions and does not apply migrations or deploy. GitHub Actions [run #4](https://github.com/dheerajsQSSPL/reboot-lifestyle-transformation/actions/runs/48963920823) completed successfully for commit `1088415` on `main`; both backend and frontend jobs passed. See the [automation lifecycle record](lifecycle/08-automate/README.md).

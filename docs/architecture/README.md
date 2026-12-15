@@ -15,8 +15,7 @@ flowchart LR
     Tests --> Infrastructure
 ```
 
-- **Domain** owns the `User` entity and email normalization.
-- **Domain** owns the `User` and `LifestyleAssessment` entities.
+- **Domain** owns the `User` and `LifestyleAssessment` entities and email normalization.
 - **Domain** also owns the challenge aggregate, challenge days/tasks, phases, completion transitions, and aggregate invariants.
 - **Domain** owns the `DailyTracking` record, activity entries, the fixed habit catalog, and validation invariants for daily logging.
 - **Application** owns authentication, assessment, challenge, and daily tracking use cases; boundary validation; DTOs; and persistence/security interfaces. Challenge templates and deterministic assessment-to-task rules live here, without LLM dependencies.

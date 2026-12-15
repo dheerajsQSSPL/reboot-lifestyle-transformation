@@ -1,5 +1,22 @@
 # 04 — Test
 
+## 2026-12-15 — Day 10 documentation and CI finalization
+
+Documentation and evidence were refreshed without changing application behavior or the CI workflow. Final local validation used the repository's .NET 10 SDK and the committed frontend lockfile.
+
+| Check | Observed result |
+|---|---|
+| `dotnet restore backend/REBOOT.sln` | Passed; projects up to date. NuGet reported the existing NU1902 advisory for `Microsoft.Extensions.Identity.Core` 10.0.0. |
+| `dotnet build backend/REBOOT.sln --configuration Release --no-restore` | Passed; 0 errors, 2 NU1902 advisory warnings. |
+| `dotnet test backend/REBOOT.sln --configuration Release --no-build --no-restore --verbosity normal` | Passed; 45 total, 45 passed, 0 failed, 0 skipped. |
+| Node/npm version | Node.js 20.19.6 and npm 10.8.2. |
+| `npm ci` in `frontend/` | Passed; installed 83 packages from the lockfile, audited 90 packages, and reported 0 npm vulnerabilities. |
+| `npm run build` in `frontend/` | Passed; Vite 7.3.8 transformed 56 modules and emitted production assets. |
+| GitHub Actions | Run #4 succeeded on `main` for commit `1088415`; both backend and frontend jobs passed. [Run](https://github.com/dheerajsQSSPL/reboot-lifestyle-transformation/actions/runs/48963920823). |
+| `git diff --check` | Passed after the final documentation edits. |
+
+Repository hygiene review found only placeholder configuration templates tracked; local `.env` files, PFX certificates, build output, and dependency folders are excluded by `.gitignore`. No database, migration, browser, live AI inference, or deployment check was performed in this documentation pass. The unresolved NuGet advisory remains a release limitation and was not changed here.
+
 ## 2026-12-12 — CI integration-test JWT configuration
 
 The supplied Actions failure showed API startup reaching `AddInfrastructure()` without a valid effective JWT configuration. Local Development User Secrets could hide this because they are unavailable on GitHub-hosted runners. The factories previously added JWT values through app-configuration callbacks, which did not reliably win in the minimal-host `WebApplicationFactory` startup path. The shared test helper now writes explicit test-only values into the WebHostBuilder's in-memory settings before API startup. `ApiFactory` (and its authentication/health fixtures), the Swagger Development fixture, and `CoachApiFactory` all use it. The test-only issuer/audience, a fixed non-production key longer than 32 bytes, and a 30-minute lifetime are asserted from resolved `JwtSettings`. Authentication tests no longer post-configure JWT options, so they exercise the application's normal validation setup. Production JWT validation and configuration requirements are unchanged.
@@ -13,9 +30,9 @@ The CI workflow already restores, builds Release, and runs the full test suite i
 | Focused `HealthEndpointTests` run | Passed; 4 total, 4 passed, 0 failed, 0 skipped. |
 | `dotnet test backend/REBOOT.sln --configuration Release --no-build --no-restore --verbosity normal` | Passed with host process access; 45 total, 45 passed, 0 failed, 0 skipped. |
 | `npm run build` in `frontend/` | Passed; Vite 7.3.8 transformed 56 modules and emitted production assets. |
-| GitHub Actions run | Not observed. The configured workflow has not been rerun/verified on GitHub. |
+| GitHub Actions run #4 | Passed on `main` for commit `1088415eb3a28379a5d7cad9771da737773a3642`; backend restore/build/tests and frontend install/build jobs both completed successfully. [Run](https://github.com/dheerajsQSSPL/reboot-lifestyle-transformation/actions/runs/48963920823). |
 
-The first full run after switching test hosts to `Testing` exposed that app-configuration callback values were not reaching the minimal host and that this environment also lacks the Development SQL placeholder. The shared helper was changed to the WebHostBuilder's in-memory settings mechanism; the focused and complete reruns above then passed. No real connection string or signing credential was added.
+The first full run after switching test hosts to `Testing` exposed that app-configuration callback values were not reaching the minimal host and that this environment also lacks the Development SQL placeholder. The shared helper was changed to the WebHostBuilder's in-memory settings mechanism; the focused and complete reruns above then passed. No real connection string or signing credential was added. The hosted run above independently confirms that the CI fix passed on GitHub Actions.
 
 ## 2026-12-10 — CI JWT test-host configuration
 
@@ -27,7 +44,7 @@ The project-owner-provided GitHub Actions log showed 35 API tests failing during
 | `dotnet test backend/REBOOT.sln --configuration Release --no-build --no-restore --verbosity normal` | Passed with host permissions; 45 total, 45 passed, 0 failed, 0 skipped. |
 | `dotnet backend/tests/REBOOT.Tests/bin/Release/net10.0/REBOOT.Tests.dll` | Passed with the direct xUnit v3 runner; 45 total, 45 passed, 0 failed, 0 skipped. |
 | Restricted `dotnet test ... --verbosity minimal` attempt | Did not execute tests; Microsoft Testing Platform exited before discovery with a named-pipe `UnauthorizedAccessException` (0 tests). |
-| GitHub Actions rerun | Not observed. The test configuration fix is prepared locally; hosted CI must be rerun to confirm it. |
+| GitHub Actions rerun | At the time of this 2026-12-10 record, no hosted rerun had been observed. Later run #4 passed for commit `1088415`; see the 2026-12-12 record above. |
 
 The test factories now declare all JWT fields needed to start independently of developer secrets or other environment-specific configuration. No production secrets or database settings are used by the tests.
 

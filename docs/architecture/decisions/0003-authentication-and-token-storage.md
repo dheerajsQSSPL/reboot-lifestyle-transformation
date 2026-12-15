@@ -32,3 +32,7 @@ The Day 3 MVP needs email/password registration and login, a protected current-u
 - SameSite and Origin checks do not protect against code executing within an allowed frontend origin. Keep the allowlist narrow and revisit CSRF controls before adding authenticated write endpoints.
 - There is no refresh or server-side token revocation. A user marked inactive is rejected by `/me`, and signing out deletes the browser cookie.
 - Secrets are supplied through .NET User Secrets in Development and environment/hosting configuration in Production. No secret defaults are committed.
+
+## Current implementation update (2026-12-15)
+
+The initial auth-only credentialed CORS scope was extended as cookie-authenticated features were added. Assessment, challenge, tracking, analytics, and coach controllers now also use the named `AuthCookies` policy, which still permits only configured origins. Browser writes and personalized coach-generation routes validate the HTTPS Origin (or Referer fallback) against that allowlist. The current route scope is documented in the [API guide](../../api/README.md).

@@ -1,8 +1,8 @@
 # Lifecycle evidence summary
 
-## Day 10 snapshot — 2026-12-10
+## Day 10 finalization snapshot — 2026-12-15
 
-Developer setup, root README, architecture/API guidance, and the build/test GitHub Actions workflow were updated. Local .NET Release build and all 45 backend tests passed; `npm ci` and the frontend production build passed. CI is configured for `main`, pull requests to `main`, and manual dispatch, but no hosted workflow result is claimed. The workflow YAML received a standard-library structural check; no dedicated YAML/action linter was available. Database, browser, live AI, and deployment verification remain outstanding. See the [Day 10 test record](../lifecycle/04-test/README.md) and [automation record](../lifecycle/08-automate/README.md).
+Developer setup, root README, architecture/API guidance, configuration references, lifecycle/evidence records, and the build/test GitHub Actions workflow were reviewed and finalized. Local .NET Release build and all 45 backend tests passed; `npm ci` installed 83 packages, audited 90 with no reported npm vulnerabilities, and the frontend production build passed. GitHub Actions [run #4](https://github.com/dheerajsQSSPL/reboot-lifestyle-transformation/actions/runs/48963920823) passed both jobs on `main` for commit `1088415`. GitHub parsed and executed the workflow successfully; no separate YAML/action linter was run in this pass. Database, browser/accessibility, live AI, and deployment verification remain outstanding. See the [Day 10 test record](../lifecycle/04-test/README.md) and [automation record](../lifecycle/08-automate/README.md).
 
 ## Day 9 review snapshot — 2026-12-10
 
@@ -10,16 +10,16 @@ The backend has a successful build and 45/45 passing xUnit tests; the frontend p
 
 Update this summary with links to dated evidence as each stage progresses. “Pending” means there is no completed work being claimed for that stage.
 
-| Stage | Status at initialization | Evidence |
+| Stage | Current status | Evidence |
 |---|---|---|
 | Understand | First-pass problem, users, scope, requirements, acceptance criteria, and safety documented; user validation pending | [Stage record](../lifecycle/01-understand/README.md) |
-| Plan | In progress; Day 4–8 scope, date policies, challenge rules, tracking/analytics model, coach consent and acceptance checks recorded; ship plan pending | [Stage record](../lifecycle/02-plan/README.md) |
-| Build | In progress; auth, assessment, challenge, tracking, dashboard/analytics, and optional consent-based coach API and React flows implemented; deployment pending | [Stage record](../lifecycle/03-build/README.md) |
-| Test | In progress; Day 8 backend build, 42 xUnit tests, and frontend production build passed; browser/accessibility and live inference remain unverified | [Stage record](../lifecycle/04-test/README.md) |
-| Review | In progress; coach ownership, consent, data minimization, provider safety and fallback source reviewed; interactive visual/accessibility review pending | [Stage record](../lifecycle/05-review/README.md) |
-| Document | In progress; setup, API, architecture, safety, privacy, research, and lifecycle notes updated; hosting documentation pending | [Stage record](../lifecycle/06-document/README.md) |
-| Ship | Pending | [Stage record](../lifecycle/07-ship/README.md) |
-| Automate | Pending | [Stage record](../lifecycle/08-automate/README.md) |
+| Plan | MVP priorities, architecture, date policies, challenge rules, tracking/analytics model, coach consent and acceptance checks recorded; release plan pending | [Stage record](../lifecycle/02-plan/README.md) |
+| Build | Authentication, assessment, challenge, tracking, dashboard/analytics, and optional consent-based coach API/UI implemented; deployment pending | [Stage record](../lifecycle/03-build/README.md) |
+| Test | Backend build and 45/45 tests pass locally; frontend build passes; GitHub Actions run #4 passed both jobs; browser/accessibility, database, and live AI checks remain unverified | [Stage record](../lifecycle/04-test/README.md) |
+| Review | Source/security and health-safety findings are recorded; interactive visual/accessibility and deployment review remain pending | [Stage record](../lifecycle/05-review/README.md) |
+| Document | Current MVP setup, API, architecture, configuration, privacy/safety, and CI are documented; hosting-specific instructions remain pending | [Stage record](../lifecycle/06-document/README.md) |
+| Ship | Pending; no release or deployment is claimed | [Stage record](../lifecycle/07-ship/README.md) |
+| Automate | CI configured; GitHub Actions run #4 passed backend and frontend jobs on `main`; no deployment or migration automation | [Stage record](../lifecycle/08-automate/README.md) |
 
 ## Evidence handling
 

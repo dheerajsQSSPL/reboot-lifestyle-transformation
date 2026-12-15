@@ -13,6 +13,7 @@ Fill this from information actually displayed by Codex for the relevant work. Do
 | 2026-12-10 — Day 8 task | GPT-6 (agent context; exact UI name not shown) | Not displayed | Developer context identifies the agent as based on GPT-6; no exact UI model label or reasoning effort was displayed |
 | 2026-12-10 — Day 9 task | GPT-6 (agent context; exact UI name not shown) | Not displayed | Developer context identifies the agent as based on GPT-6; no exact UI model label or reasoning effort was displayed |
 | 2026-12-10 — Day 10 task | GPT-6 (agent context; exact UI name not shown) | Not displayed | Developer context identifies the agent as based on GPT-6; no exact UI model label or reasoning effort was displayed |
+| 2026-12-15 — Day 10 documentation finalization | Not displayed in this session; enter exact UI label if available | Not displayed | No exact model or reasoning-effort label was available in the session interface; do not infer either value |
 
 ## Reporting notes
 

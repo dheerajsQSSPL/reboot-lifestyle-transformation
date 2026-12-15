@@ -4,7 +4,7 @@ REBOOT is a 30-day lifestyle transformation platform that helps young adults and
 
 ## Current status
 
-The implemented vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, a data-backed dashboard with bounded lifestyle analytics, and an optional consent-based AI lifestyle coach. Day 10 adds developer documentation and a GitHub Actions CI workflow. Local Day 10 validation passed: backend build, all 45 backend tests, `npm ci`, and the frontend production build. The hosted GitHub Actions run has not yet been verified. Refresh tokens, production hosting, and deployment remain out of scope.
+The implemented vertical slice includes email/password authentication, a SQL Server-backed lifestyle assessment, personalized 30-day challenges, UTC daily lifestyle tracking, a data-backed dashboard with bounded lifestyle analytics, and an optional consent-based AI lifestyle coach. Day 10 adds developer documentation and a GitHub Actions CI workflow. Local validation passed: backend Release build, all 45 backend tests, lockfile-based frontend installation, and the frontend production build. GitHub Actions run [#4](https://github.com/dheerajsQSSPL/reboot-lifestyle-transformation/actions/runs/48963920823) passed both backend and frontend jobs on `main` for commit `1088415`. Refresh tokens, production hosting, and deployment remain out of scope.
 
 The project is time-boxed, so prioritize one working, safe, demonstrable user journey and essential quality checks over optional features.
 
