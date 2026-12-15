@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -105,6 +106,11 @@ public class ApiFactory : WebApplicationFactory<Program>
 public sealed class DevelopmentApiFactory : ApiFactory
 {
     protected override string TestEnvironment => "Development";
+
+    protected override void ConfigureTestServices(IServiceCollection services)
+    {
+        services.Configure<HttpsRedirectionOptions>(options => options.HttpsPort = 443);
+    }
 }
 
 internal sealed class InMemoryXmlRepository : IXmlRepository

@@ -70,6 +70,19 @@ builder.Services.AddCors(options =>
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+var appServiceEnforcesHttps = app.Environment.IsProduction()
+    && builder.Configuration.GetValue<bool>("Hosting:AppServiceEnforcesHttps");
+
+if (appServiceEnforcesHttps)
+{
+    // App Service HTTPS Only redirects public HTTP and terminates public TLS.
+    // No client-supplied forwarded header is needed or trusted here.
+    app.Use((context, next) =>
+    {
+        context.Request.Scheme = Uri.UriSchemeHttps;
+        return next(context);
+    });
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -83,12 +96,37 @@ else
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (!appServiceEnforcesHttps)
+{
+    app.UseHttpsRedirection();
+}
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
+app.MapFallback("{*path:nonfile}", async context =>
+{
+    if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    var webRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+    var indexPath = Path.Combine(webRoot, "index.html");
+    if (!File.Exists(indexPath))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    context.Response.ContentType = "text/html";
+    await context.Response.SendFileAsync(indexPath, context.RequestAborted);
+});
 
 app.Run();
 

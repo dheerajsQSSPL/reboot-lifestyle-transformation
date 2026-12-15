@@ -12,6 +12,8 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
     <UserSecretsId>reboot-api-local</UserSecretsId>
+    <FrontendRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../frontend'))</FrontendRoot>
+    <IncludeFrontendAssetsInPublish Condition="'$(IncludeFrontendAssetsInPublish)' == ''">true</IncludeFrontendAssetsInPublish>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,5 +23,23 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <Target Name="BuildFrontendForPublish" BeforeTargets="PrepareForPublish" Condition="'$(IncludeFrontendAssetsInPublish)' == 'true'">
+    <Exec Command="npm ci" WorkingDirectory="$(FrontendRoot)" />
+    <Exec Command="npm run build" WorkingDirectory="$(FrontendRoot)" />
+  </Target>
+
+  <Target Name="CopyFrontendToPublishOutput" AfterTargets="Publish" Condition="'$(IncludeFrontendAssetsInPublish)' == 'true'">
+    <ItemGroup>
+      <FrontendAsset Include="$(FrontendRoot)/dist/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FrontendAsset)"
+          DestinationFiles="@(FrontendAsset->'$(PublishDir)wwwroot/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

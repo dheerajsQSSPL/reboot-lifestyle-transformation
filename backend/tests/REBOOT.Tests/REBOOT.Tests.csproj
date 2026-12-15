@@ -20,6 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="TestWebRoot/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\REBOOT.Api\REBOOT.Api.csproj" />
     <ProjectReference Include="..\..\src\REBOOT.Infrastructure\REBOOT.Infrastructure.csproj" />
   </ItemGroup>

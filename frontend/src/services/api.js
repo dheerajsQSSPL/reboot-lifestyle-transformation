@@ -1,7 +1,9 @@
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '')
+const apiBaseUrl = import.meta.env.DEV
+  ? import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? ''
+  : ''
 
 async function request(path, options = {}, { notFoundAsNull = false } = {}) {
-  if (!apiBaseUrl) throw new Error('Set VITE_API_BASE_URL in the frontend environment.')
+  if (import.meta.env.DEV && !apiBaseUrl) throw new Error('Set VITE_API_BASE_URL in the frontend environment.')
 
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
