@@ -118,6 +118,9 @@ Analytics averages include only dates with the corresponding recorded value. Act
 - [Research references](docs/research/)
 - [API documentation](docs/api/)
 - [Developer setup guide](docs/development-setup.md)
+- [Azure pre-deployment audit](docs/deployment/azure-predeployment-audit.md)
+- [Azure hosting and authentication decision](docs/deployment/azure-architecture-decision.md)
+- [Azure cost control guide](docs/deployment/azure-cost-control.md)
 - [Codex evidence pack](docs/evidence/)
 
 ## Known limitations
